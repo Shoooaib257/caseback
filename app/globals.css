@@ -1,0 +1,74 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/archivo/wdth.css';
+
+/* Cool steel, near-black ink, LCD grey-green. Cobalt only ever means "press this". */
+:root {
+  --bg: #e9ecee; --surface: #f7f9fa; --ink: #14181b; --ink-2: #485259; --muted: #5f6a72; --line: #14181b1c;
+  --accent: #1f47e6; --on-accent: #fff; --lcd: #b9c4ae; --lcd-lit: #a8f0cf; --lcd-ink: #1b2419;
+  --case: #c3c9ce; --case-edge: #8d959c; --bezel: #1d2226; --bezel-ink: #d5dade; --strap: #262c31;
+  --dial: #f1f3f4; --dial-ink: #20262b; --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+  color-scheme: light;
+}
+html.lit {
+  --bg: #0c1311; --surface: #141d1b; --ink: #e6f6ee; --ink-2: #b3cbc0; --muted: #8fa89d; --line: #e6f6ee1f;
+  --accent: #8aa4ff; --on-accent: #0c1311; --lcd: #a8f0cf; --case: #4b545a; --case-edge: #727d84;
+  --bezel: #0e1215; --strap: #1a2024; color-scheme: dark;
+}
+@theme inline {
+  --color-bg: var(--bg); --color-surface: var(--surface); --color-ink: var(--ink); --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted); --color-line: var(--line); --color-accent: var(--accent);
+  --font-sans: 'Archivo Variable', system-ui, sans-serif;
+}
+body { background: var(--bg); color: var(--ink); font-family: var(--font-sans); line-height: 1.55; transition: background-color 0.25s var(--ease), color 0.25s var(--ease); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+button, a, input, textarea, select { touch-action: manipulation; }
+button:not(:disabled) { cursor: pointer; }
+
+.display { font-stretch: 62%; font-weight: 800; line-height: 0.9; letter-spacing: -0.01em; }
+.stretch { animation: stretch 0.9s var(--ease) both; }
+@keyframes stretch { from { font-stretch: 62%; opacity: 0; } to { font-stretch: 100%; opacity: 1; } }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); font-weight: 500; font-size: 15px; transition: background-color 0.15s, border-color 0.15s, transform 0.1s; }
+.btn:hover:not(:disabled) { border-color: var(--muted); }
+.btn:active:not(:disabled) { transform: scale(0.98); }
+.btn:disabled { opacity: 0.45; }
+.btn-primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.btn-quiet { background: transparent; border-color: transparent; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
+.field { width: 100%; min-height: 44px; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); font-size: 16px; }
+.cite { font-size: 12px; color: var(--muted); }
+.cite a { text-decoration: underline; text-underline-offset: 3px; }
+
+.pusher { position: absolute; width: 44px; height: 52px; transform: translate(-50%, -50%); border-radius: 12px; background: var(--case); border: 2px solid var(--case-edge); color: var(--ink); font-weight: 800; font-size: 15px; transition: background-color 0.15s, transform 0.1s, left 0.3s var(--ease); }
+.pusher:active { transform: translate(-50%, -50%) scale(0.92); }
+.pusher-crown { width: 30px; height: 56px; background: repeating-linear-gradient(var(--case) 0 4px, var(--case-edge) 4px 6px); }
+.pusher-selected, .pusher-target { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.pusher-target::after { content: ''; position: absolute; inset: -8px; border: 2px solid var(--accent); border-radius: 18px; animation: ring 1.4s var(--ease) infinite; }
+@keyframes ring { from { opacity: 1; transform: scale(0.85); } to { opacity: 0; transform: scale(1.25); } }
+.blink { animation: blink 1s steps(2, start) infinite; }
+@keyframes blink { to { visibility: hidden; } }
+
+.enter { animation: enter 0.35s var(--ease) both; }
+@keyframes enter { from { opacity: 0; transform: translateY(10px); } }
+
+/* The dive: the camera goes through the crystal and the LCD opens into the manual. */
+.dive { position: fixed; inset: 0; z-index: 50; background: var(--lcd); animation: dive 0.75s var(--ease) forwards; pointer-events: none; }
+@keyframes dive { from { clip-path: circle(0% at var(--x, 50%) var(--y, 50%)); } to { clip-path: circle(150% at var(--x, 50%) var(--y, 50%)); } }
+.surfacing { animation: surface 0.6s var(--ease) both; }
+@keyframes surface { from { background-color: var(--lcd); opacity: 0.3; transform: scale(1.04); } }
+
+.fan { perspective: 900px; }
+.fan canvas { width: 108px; height: auto; border-radius: 6px; border: 1px solid var(--line); background: white; box-shadow: 0 6px 18px #0002; }
+.fan > a { display: block; animation: fan 0.9s var(--ease) both; }
+@keyframes fan { from { opacity: 0; transform: translateY(40px) rotateX(55deg) rotateZ(-14deg); } }
+
+.print-only { display: none; }
+@media print {
+  .no-print { display: none !important; }
+  .print-only { display: block; }
+  :root, html.lit { --bg: #fff; --surface: #fff; --ink: #000; --ink-2: #222; --muted: #444; --line: #0003; }
+  .card { break-inside: avoid; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition: none !important; scroll-behavior: auto !important; }
+}
