@@ -32,7 +32,11 @@ function bump(s: F91, now: number): F91 {
   if (field === 'second') d.setSeconds(0, 0);
   if (field === 'hour') d.setHours((d.getHours() + 1) % 24);
   if (field === 'minute') d.setMinutes((d.getMinutes() + 1) % 60);
-  if (field === 'month') d.setMonth((d.getMonth() + 1) % 12);
+  if (field === 'month') {
+    // Clamp the date so the 31st cannot spill into the month after.
+    const month = (d.getMonth() + 1) % 12;
+    d.setMonth(month, Math.min(d.getDate(), new Date(d.getFullYear(), month + 1, 0).getDate()));
+  }
   if (field === 'date') {
     const last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
     d.setDate(d.getDate() >= last ? 1 : d.getDate() + 1);
@@ -95,9 +99,13 @@ export function screenF91(s: F91, now: number): Screen {
     };
   }
   const field = s.mode === 'set' ? FIELDS[s.field]! : null;
+  // The guide's figures: while setting the calendar, the big digits hold the month.
+  if (field === 'month' || field === 'date' || field === 'day') {
+    return { top: `${day} ${d.getDate()}`, main: String(d.getMonth() + 1), small: '', marks, blink: field === 'month' ? 'main' : 'top' };
+  }
   return {
-    top: field === 'month' ? `${day} ${d.getMonth() + 1}` : `${day} ${d.getDate()}`,
+    top: `${day} ${d.getDate()}`,
     main: time, small: two(d.getSeconds()), marks: [...marks, ...pm(d.getHours())],
-    blink: field === null ? 'none' : field === 'second' ? 'small' : field === 'hour' || field === 'minute' ? 'main' : 'top',
+    blink: field === null ? 'none' : field === 'second' ? 'small' : 'main',
   };
 }

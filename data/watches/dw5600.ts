@@ -47,9 +47,10 @@ export default {
     { id: 'set-alarm', title: 'Set the alarm', group: 'Alarm', steps: [
       step('Press C once to reach the alarm mode.', 'C', 'tap', c(1, 'Press C to change from mode to mode'), lcd('AL ----', '12:00', '')),
       step('Press A until the hour flashes. This also switches the alarm on.', 'A', 'hold', c(2, 'Press A while in the Alarm Mode until the hour digits start to flash'), lcd('AL ----', '12:00', '', 'main', ['ALM'])),
-      step('Press B to change the hour. Press C to move to minutes, month, then day.', 'B', 'tap', c(2, 'Press B to increase the selected digits'), lcd('AL ----', '7:00', '', 'main', ['ALM'])),
-      step('Leave month and day as dashes for an alarm every day.', 'C', 'tap', c(2, 'This type of setting causes the alarm to sound every day at the time you set'), lcd('AL ----', '7:30', '', 'none', ['ALM'])),
-      step('Press A to finish.', 'A', 'tap', c(2, 'After you set the alarm time, press A to return to the Alarm Mode'), lcd('AL ----', '7:30', '', 'none', ['ALM'])),
+      step('Press B to change the hour.', 'B', 'tap', c(2, 'Press B to increase the selected digits'), lcd('AL ----', '7:00', '', 'main', ['ALM'])),
+      step('Press C to move to the minutes.', 'C', 'tap', c(2, 'Press C to change the selection in the following sequence'), lcd('AL ----', '7:00', '', 'main', ['ALM'])),
+      step('Press B to change the minutes.', 'B', 'tap', c(2, 'Press B to increase the selected digits'), lcd('AL ----', '7:30', '', 'main', ['ALM'])),
+      step('Leave month and day as dashes for an alarm every day, and press A to finish.', 'A', 'tap', c(2, 'This type of setting causes the alarm to sound every day at the time you set'), lcd('AL ----', '7:30', '', 'none', ['ALM'])),
     ] },
     { id: 'alarm-on-off', title: 'Turn the alarm and hourly beep on or off', group: 'Alarm', steps: [
       step('Press C once to reach the alarm mode.', 'C', 'tap', c(1, 'Press C to change from mode to mode'), lcd('AL ----', '7:30', '')),

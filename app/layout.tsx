@@ -14,11 +14,12 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <head><script dangerouslySetInnerHTML={{ __html: restore }} /></head>
       <body>
         <a href="#main" className="sr-only focus:not-sr-only">Skip to content</a>
-        <header className="no-print mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-8">
+        <header className="no-print mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-4 sm:gap-4 sm:px-8">
           <Link href="/" className="text-lg font-semibold">Caseback</Link>
-          <nav className="flex items-center gap-1">
-            <Link href="/identify" className="btn btn-quiet !px-3">Identify</Link>
-            <Link href="/collection" className="btn btn-quiet !px-3">Collection</Link>
+          <nav className="flex items-center sm:gap-1">
+            <Link href="/identify" className="btn btn-quiet !px-2 sm:!px-3">Identify</Link>
+            <Link href="/collection" className="btn btn-quiet !px-2 sm:!px-3">Collection</Link>
+            <Link href="/play" className="btn btn-quiet !px-2 sm:!px-3">Play</Link>
             <BacklightButton />
           </nav>
         </header>

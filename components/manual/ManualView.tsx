@@ -5,6 +5,7 @@ import { Bookmark, Check, Download, Plus, Printer } from 'lucide-react';
 import type { Fact, Watch } from '@/lib/schema';
 import { toggleWatch, useSaved } from '@/lib/collection';
 import { toMarkdown } from '@/lib/markdown';
+import { SIMS } from '@/lib/sim';
 import { normalize } from '@/lib/manuals/verify';
 import { WatchDiagram } from '../watch/WatchDiagram';
 import { PhotoHotspots } from '../watch/PhotoHotspots';
@@ -94,6 +95,7 @@ export function ManualView({ watch }: { watch: Watch }) {
             <span className="text-muted">{watch.source.textChecked ? ' · every instruction checked against this text' : ' · read from page images, not text-checked'}</span>
           </p>
           <div className="no-print mt-5 flex flex-wrap gap-2">
+            {SIMS[watch.id] && <Link href={`/watch/${watch.id}/go`} className="btn btn-primary">Get me there</Link>}
             <button type="button" className="btn btn-primary" onClick={() => toggleWatch(watch.id)} aria-pressed={inCollection}>
               {inCollection ? <><Check size={16} /> In your collection</> : <><Plus size={16} /> Save to collection</>}
             </button>

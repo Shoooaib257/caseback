@@ -54,12 +54,13 @@ export default {
       step('Press L. The hour flashes.', 'L', 'tap', c(1, 'Press L in the daily alarm mode to set hour'), lcd('AL', '8:30', '', 'main')),
       step('Press A to advance the hour.', 'A', 'tap', c(1, 'One hour advances with every push of A'), lcd('AL', '9:30', '', 'main')),
       step('Press L to move to the minutes.', 'L', 'tap', c(1, 'Press L to set minute digits'), lcd('AL', '9:30', '', 'main')),
-      step('Press A to advance the minutes, then press L to finish.', 'A', 'tap', c(1, 'One minute advances with every push of A. Press L to complete'), lcd('AL', '9:35', '')),
+      step('Press A to advance the minutes.', 'A', 'tap', c(1, 'One minute advances with every push of A'), lcd('AL', '9:35', '', 'main')),
+      step('Press L to finish.', 'L', 'tap', c(1, 'Press L to complete'), lcd('AL', '9:35', '')),
     ] },
     { id: 'alarm-on-off', title: 'Turn the alarm and hourly beep on or off', group: 'Alarm', steps: [
       step('Press C once to reach the alarm mode.', 'C', 'tap', c(1, 'Press C. Press C. Press C.'), lcd('AL', '8:35', '')),
       step('Press A to cycle: alarm and hourly signal both on, both off, alarm only, signal only. The two marks show what is on.', 'A', 'tap', c(1, 'On or off setting of daily alarm and time signal'), lcd('AL', '8:35', '', 'none', ['ALM', 'SIG'])),
-      step('Press C to return to the time.', 'C', 'tap', c(1, 'If the C button is pressed, the watch reverts to the regular timekeeping mode'), home),
+      step('Press C three times to get back to the time.', 'C', 'tap', c(1, 'Press C. Press C. Press C.'), home, 3),
     ] },
     { id: 'stopwatch', title: 'Time something with the stopwatch', group: 'Stopwatch', steps: [
       step('Press C twice to reach the stopwatch (ST).', 'C', 'tap', c(1, 'Press C. Press C. Press C.'), lcd('ST', '00:00', '00'), 2),

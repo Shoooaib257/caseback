@@ -37,3 +37,8 @@ describe('F-91W', () => {
     expect(screen(pressF91(s, 'L', NOW + 99000), NOW + 99000).main).toBe('00:00');
   });
 });
+
+it('does not skip a month when advancing from the 31st', () => {
+  const t = new Date(2026, 0, 31, 10, 0).getTime();
+  expect(screen(run('CCCLLLA', initialF91(), t), t).main).toBe('2');
+});
