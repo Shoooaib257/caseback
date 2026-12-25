@@ -92,3 +92,13 @@ button:not(:disabled) { cursor: pointer; }
 .tile-art { aspect-ratio: 4 / 5; border-radius: 16px; background: var(--surface); overflow: hidden; display: grid; place-items: center; }
 .tile-art img { width: 100%; height: 100%; object-fit: contain; transition: transform 0.25s var(--ease); }
 .tile:hover .tile-art img { transform: translateY(-4px); }
+
+/* One stage for every page that teaches: the watch large, one instruction beside it. */
+.teach { display: grid; gap: 24px; }
+.teach-stage { position: sticky; top: 0; z-index: 10; display: flex; flex-direction: column; height: max(52vh, 19rem); background: var(--bg); overflow: hidden; }
+.teach-stage > .teach-watch { flex: 1; min-height: 0; }
+@media (min-width: 64rem) {
+  .teach { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 48px; }
+  .teach-stage { order: 2; height: calc(100vh - 5rem); align-self: start; }
+  .teach-text { order: 1; align-self: start; padding-top: 8vh; }
+}

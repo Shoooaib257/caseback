@@ -8,7 +8,7 @@ import { preparePhoto, type Hotspot } from '@/lib/photo';
 import { BASE, shiftFor, solve, type Clock, type Goal } from '@/lib/solve';
 import { buttonOf, pressName, SIMS, type SimState } from '@/lib/sim';
 import { PhotoHotspots } from '../watch/PhotoHotspots';
-import { WatchDiagram } from '../watch/WatchDiagram';
+import { WatchView } from '../watch/WatchView';
 
 const WANT = {
   exact: 'Set it to the second', time: 'Set the time', alarm: 'Set the alarm',
@@ -157,26 +157,26 @@ export function Guide({ watch }: { watch: Watch }) {
   const arrived = phase === 'guide' && plan?.length === 0 && !!leg && leg !== 'seconds';
 
   return (
-    <div className="grid gap-6 lg:grid-cols-2 lg:gap-12">
-      <div className="sticky top-0 z-10 bg-bg py-2 lg:top-6 lg:self-start">
-        <div className="mx-auto w-full max-w-[12.5rem] sm:max-w-[22rem] lg:max-w-[28rem]">
+    <div className="teach">
+      <div className="teach-stage">
           {photo && (
             <div className="mb-2 flex justify-center gap-2" role="group" aria-label="Show buttons on">
               <button type="button" className={`btn ${onPhoto ? '' : 'btn-primary'}`} aria-pressed={!onPhoto} onClick={() => setOnPhoto(false)}>Diagram</button>
               <button type="button" className={`btn ${onPhoto ? 'btn-primary' : ''}`} aria-pressed={onPhoto} onClick={() => setOnPhoto(true)}>Your photo</button>
             </div>
           )}
-          {photo && onPhoto
-            ? <PhotoHotspots url={photo.url} spots={photo.spots} buttons={watch.buttons}
-                selected={phase === 'count' ? sim.reset : next && buttonOf(next)} onPress={(id) => tap(id, false)} />
-            : <WatchDiagram watch={watch} screen={phase === 'ask' ? null : view(state)}
-                target={phase === 'count' ? sim.reset : next && buttonOf(next)} onPress={tap} />}
-        </div>
+          <div className="teach-watch">
+            {photo && onPhoto
+              ? <div className="mx-auto max-w-[24rem]"><PhotoHotspots url={photo.url} spots={photo.spots} buttons={watch.buttons}
+                  selected={phase === 'count' ? sim.reset : next && buttonOf(next)} onPress={(id) => tap(id, false)} /></div>
+              : <WatchView watch={watch} screen={phase === 'ask' ? null : view(state)}
+                  target={phase === 'count' ? sim.reset : next && buttonOf(next)} onPress={tap} />}
+          </div>
       </div>
 
-      <div>
+      <div className="teach-text">
         <Link href={`/watch/${watch.id}`} className="btn btn-quiet -ml-4"><ArrowLeft size={16} /> {watch.model}</Link>
-        <h1 className="display mt-2 text-4xl sm:text-5xl">Get me there</h1>
+        <h1 className="display mt-2 text-5xl sm:text-7xl">Get me there</h1>
 
         {phase === 'ask' && (
           <form className="mt-5 space-y-5" onSubmit={(e) => { e.preventDefault(); start(); }}>

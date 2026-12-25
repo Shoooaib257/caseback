@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { Watch } from '@/lib/schema';
 import { buttonOf, pressName, SIMS, type Sim, type SimState } from '@/lib/sim';
 import { BASE, reached, shiftFor, solve, type Clock, type Goal } from '@/lib/solve';
-import { WatchDiagram } from '../watch/WatchDiagram';
+import { WatchView } from '../watch/WatchView';
 
 interface Round { start: SimState; goal: Goal; task: string; solution: string[] }
 interface Best { extra: number; pace: number } // presses over par, then seconds per par press
@@ -110,12 +110,12 @@ export function Speedrun({ watches }: { watches: Watch[] }) {
   );
 
   return (
-    <div className="grid gap-6 lg:grid-cols-2 lg:gap-12">
-      <div className="mx-auto w-full max-w-[22rem] lg:max-w-[28rem]">
-        <WatchDiagram watch={watch} screen={round ? sim.screen(state, BASE) : null} target={showing && buttonOf(showing)} onPress={press} />
+    <div className="teach">
+      <div className="teach-stage">
+        <div className="teach-watch"><WatchView key={watch.id} watch={watch} screen={round ? sim.screen(state, BASE) : null} target={showing && buttonOf(showing)} onPress={press} /></div>
       </div>
-      <div>
-        <h1 className="display text-4xl sm:text-5xl">Beat the machine</h1>
+      <div className="teach-text">
+        <h1 className="display text-5xl sm:text-7xl">Beat the machine</h1>
         <label className="mt-4 block"><span className="sr-only">Watch</span>
           <select className="field" value={watch.id} onChange={(e) => { setRound(null); const next = watches.find((w) => w.id === e.target.value)!; setState(SIMS[next.id]!.initial()); setWatch(next); e.target.blur(); }}>
             {watches.map((w) => <option key={w.id} value={w.id}>{w.brand} {w.model}</option>)}

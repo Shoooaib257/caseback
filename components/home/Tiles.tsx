@@ -42,6 +42,19 @@ function Picture({ watch }: { watch: Tile }) {
   );
 }
 
+export function WatchTile({ watch: w }: { watch: Tile }) {
+  return (
+    <Link href={`/watch/${w.id}`} className="tile">
+      <Picture watch={w} />
+      <p className="mt-3 font-medium">{w.brand} {w.model}</p>
+      <p className="text-sm text-muted tabular-nums">{w.module}</p>
+      <ul className="mt-2 flex flex-wrap gap-x-4 text-xs text-muted">
+        {abilities(w.features).map(([, Icon, label]) => <li key={label} className="flex items-center gap-1"><Icon size={16} strokeWidth={1.5} /> {label}</li>)}
+      </ul>
+    </Link>
+  );
+}
+
 export function Rail({ title, watches }: { title: string; watches: Tile[] }) {
   if (!watches.length) return null;
   return (
@@ -50,14 +63,7 @@ export function Rail({ title, watches }: { title: string; watches: Tile[] }) {
       <ul className="rail mt-5">
         {watches.map((w) => (
           <li key={w.id}>
-            <Link href={`/watch/${w.id}`} className="tile">
-              <Picture watch={w} />
-              <p className="mt-3 font-medium">{w.brand} {w.model}</p>
-              <p className="text-sm text-muted tabular-nums">{w.module}</p>
-              <ul className="mt-2 flex gap-4 text-xs text-muted">
-                {abilities(w.features).map(([, Icon, label]) => <li key={label} className="flex items-center gap-1"><Icon size={16} strokeWidth={1.5} /> {label}</li>)}
-              </ul>
-            </Link>
+            <WatchTile watch={w} />
           </li>
         ))}
       </ul>

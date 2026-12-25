@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, Bookmark, Check } from 'lucide-react';
 import type { Lesson, Watch } from '@/lib/schema';
 import { toggleBookmark, useSaved } from '@/lib/collection';
-import { WatchDiagram } from '../watch/WatchDiagram';
+import { WatchView } from '../watch/WatchView';
 import { Cite } from './Cited';
 
 export function LessonView({ watch, lesson }: { watch: Watch; lesson: Lesson }) {
@@ -47,20 +47,18 @@ export function LessonView({ watch, lesson }: { watch: Watch; lesson: Lesson }) 
   const label = watch.buttons.find((b) => b.id === step.button)?.label;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-2 lg:gap-12">
-      <div className="sticky top-0 z-10 bg-bg py-2 lg:top-6 lg:self-start">
-        <div className="mx-auto w-full max-w-[12.5rem] sm:max-w-[22rem] lg:max-w-[28rem]">
-          <WatchDiagram watch={watch} screen={screen ?? null} target={done ? null : step.button} onPress={onPress} crown={crown} />
-        </div>
+    <div className="teach">
+      <div className="teach-stage">
+        <div className="teach-watch"><WatchView watch={watch} screen={screen ?? null} target={done ? null : step.button} onPress={onPress} crown={crown} /></div>
       </div>
-      <div>
+      <div className="teach-text">
         <div className="flex items-center justify-between gap-3">
           <Link href={`/watch/${watch.id}`} className="btn btn-quiet -ml-4"><ArrowLeft size={16} /> {watch.model}</Link>
           <button type="button" className="btn btn-quiet" aria-pressed={saved} onClick={() => toggleBookmark(watch.id, lesson.id)}>
             <Bookmark size={16} fill={saved ? 'currentColor' : 'none'} /> {saved ? 'Bookmarked' : 'Bookmark'}
           </button>
         </div>
-        <h1 className="display mt-2 text-4xl sm:text-5xl">{lesson.title}</h1>
+        <h1 className="display mt-2 text-5xl sm:text-7xl">{lesson.title}</h1>
         <ol className="mt-5 flex gap-1" aria-label="Steps">
           {lesson.steps.map((_, i) => (
             <li key={i} className="flex-1">

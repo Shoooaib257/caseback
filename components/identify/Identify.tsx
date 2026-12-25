@@ -94,9 +94,9 @@ export function Identify({ mode: initial, text }: { mode: 'photo' | 'describe'; 
   const ready = mode === 'photo' ? images.length > 0 : !!(form.brand || form.model || form.details).trim();
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="mx-auto max-w-4xl pt-4 lg:pt-10">
       {dive && <div className="dive" />}
-      <h1 className="display text-5xl sm:text-6xl">Which watch is it?</h1>
+      <h1 className="display text-6xl sm:text-8xl">Which watch is it?</h1>
       <div className="mt-6 flex gap-2" role="group" aria-label="How to identify">
         {(['photo', 'describe'] as const).map((m) => (
           <button key={m} type="button" className={`btn ${mode === m ? 'btn-primary' : ''}`} aria-pressed={mode === m} onClick={() => { setMode(m); setResult(null); setError(''); }}>
