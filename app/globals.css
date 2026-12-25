@@ -10,7 +10,7 @@
   color-scheme: light;
 }
 html.lit {
-  --bg: #0c1311; --surface: #141d1b; --ink: #e6f6ee; --ink-2: #b3cbc0; --muted: #8fa89d; --line: #e6f6ee1f;
+  --bg: #080c0b; --surface: #121917; --ink: #e6f6ee; --ink-2: #b3cbc0; --muted: #8fa89d; --line: #e6f6ee1f;
   --accent: #8aa4ff; --on-accent: #0c1311; --lcd: #a8f0cf; --case: #4b545a; --case-edge: #727d84;
   --bezel: #0e1215; --strap: #1a2024; color-scheme: dark;
 }
@@ -72,3 +72,23 @@ button:not(:disabled) { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   *, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* The watch stage. Buttons are real HTML buttons pinned to the 3D model each frame. */
+.stage3d { position: relative; width: 100%; height: 100%; min-height: 18rem; overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none; }
+.stage3d:active { cursor: grabbing; }
+.stage3d canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.5s var(--ease); }
+.stage3d.is-ready canvas { opacity: 1; }
+.pin { position: absolute; left: 0; top: 0; display: none; place-items: center; min-width: 48px; height: 48px; }
+.stage3d.is-ready .pin { display: grid; }
+.pin span { display: grid; place-items: center; min-width: 30px; height: 30px; padding: 0 8px; border-radius: 99px; background: var(--surface); border: 1px solid var(--line); font-size: 13px; font-weight: 700; color: var(--ink); transition: background-color 0.15s, color 0.15s; }
+.pin:hover span { border-color: var(--muted); }
+.pin-chosen span { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.pin-hot span { background: var(--accent); color: var(--on-accent); border-color: var(--accent); animation: beckon 1.4s var(--ease) infinite; }
+@keyframes beckon { from { box-shadow: 0 0 0 0 var(--accent); } to { box-shadow: 0 0 0 12px transparent; } }
+
+.rail { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; }
+.rail > * { flex: 0 0 min(17rem, 72vw); scroll-snap-align: start; }
+.tile { display: block; }
+.tile-art { aspect-ratio: 4 / 5; border-radius: 16px; background: var(--surface); overflow: hidden; display: grid; place-items: center; }
+.tile-art img { width: 100%; height: 100%; object-fit: contain; transition: transform 0.25s var(--ease); }
+.tile:hover .tile-art img { transform: translateY(-4px); }

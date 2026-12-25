@@ -20,8 +20,6 @@ const BODY: Record<Watch['shape'], string> = {
 };
 
 export function WatchDiagram({ watch, screen, target, selected, onPress, crown = 0, lit }: DiagramProps) {
-  const timer = useRef<number | undefined>(undefined);
-  const held = useRef(false);
   const lcd = screen ?? { top: '', main: '10:08', small: '', marks: [], blink: 'none' as const };
 
   const hands = (
@@ -64,23 +62,31 @@ export function WatchDiagram({ watch, screen, target, selected, onPress, crown =
       </svg>
       {watch.buttons.map((b) => (
         <Pusher key={b.id} button={b} face={watch.face} crown={crown} target={target === b.id} selected={selected === b.id}
-          onDown={() => {
-            held.current = false;
-            timer.current = window.setTimeout(() => { held.current = true; onPress?.(b.id, true); }, 600);
-          }}
-          onUp={() => window.clearTimeout(timer.current)}
-          // A keyboard activation (detail 0) cannot be held, so it counts as a hold.
-          onClick={(e) => { if (!held.current) onPress?.(b.id, e.detail === 0); held.current = false; }}
-        />
+          onPress={onPress} />
       ))}
     </div>
   );
 }
 
-function Pusher({ button: b, face, crown, target, selected, onDown, onUp, onClick }: {
-  button: Button; face: Watch['face']; crown: number; target: boolean; selected: boolean;
-  onDown: () => void; onUp: () => void; onClick: (e: React.MouseEvent) => void;
+/** Tells a tap from a hold. A keyboard activation (detail 0) cannot be held, so it counts as a hold. */
+export function usePress(id: string, onPress: DiagramProps['onPress']) {
+  const timer = useRef<number | undefined>(undefined);
+  const held = useRef(false);
+  const up = () => window.clearTimeout(timer.current);
+  return {
+    onPointerDown: () => {
+      held.current = false;
+      timer.current = window.setTimeout(() => { held.current = true; onPress?.(id, true); }, 600);
+    },
+    onPointerUp: up, onPointerLeave: up,
+    onClick: (e: React.MouseEvent) => { if (!held.current) onPress?.(id, e.detail === 0); held.current = false; },
+  };
+}
+
+function Pusher({ button: b, face, crown, target, selected, onPress }: {
+  button: Button; face: Watch['face']; crown: number; target: boolean; selected: boolean; onPress: DiagramProps['onPress'];
 }) {
+  const press = usePress(b.id, onPress);
   const isCrown = face === 'analog' && b.id === 'crown';
   const offset = isCrown ? 88 + crown * 3 : 89;
   return (
@@ -89,7 +95,7 @@ function Pusher({ button: b, face, crown, target, selected, onDown, onUp, onClic
       className={`pusher ${target ? 'pusher-target' : ''} ${selected ? 'pusher-selected' : ''} ${isCrown ? 'pusher-crown' : ''}`}
       style={{ top: `${b.at * 100}%`, left: b.side === 'left' ? `${100 - offset - 4}%` : `${offset + 4}%` }}
       aria-label={`${b.label} button: ${b.name}`}
-      onPointerDown={onDown} onPointerUp={onUp} onPointerLeave={onUp} onClick={onClick}
+      {...press}
     >
       {isCrown ? '' : b.label}
     </button>

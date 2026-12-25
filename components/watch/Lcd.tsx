@@ -1,11 +1,11 @@
 import type { Screen } from '@/lib/schema';
 
 // segments: a top, b top-right, c bottom-right, d bottom, e bottom-left, f top-left, g middle
-const SEG: Record<string, string> = {
+export const SEG: Record<string, string> = {
   '0': 'abcdef', '1': 'bc', '2': 'abged', '3': 'abgcd', '4': 'fgbc', '5': 'afgcd',
   '6': 'afgedc', '7': 'abc', '8': 'abcdefg', '9': 'abcdfg', '-': 'g', ' ': '',
 };
-const PATHS: Record<string, string> = {
+export const PATHS: Record<string, string> = {
   a: 'M2 0h8l-2 2H4z', b: 'M12 1v8l-1 1-1-1V3z', c: 'M12 11v8l-2-2v-6l1-1z', d: 'M2 20h8l-2-2H4z',
   e: 'M0 11l1-1 1 1v6l-2 2z', f: 'M0 1l2 2v6l-1 1-1-1z', g: 'M2 10l1-1h6l1 1-1 1H3z',
 };
@@ -29,7 +29,7 @@ function Digits({ text, x, y, height }: { text: string; x: number; y: number; he
   );
 }
 
-const width = (t: string) => [...t].reduce((n, c) => n + (c === ':' ? 6 : 15), -3);
+export const width = (t: string) => [...t].reduce((n, c) => n + (c === ':' ? 6 : 15), -3);
 
 export function Lcd({ screen, lit }: { screen: Screen; lit?: boolean }) {
   const { top, main, small, marks, blink } = screen;

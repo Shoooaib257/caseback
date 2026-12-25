@@ -1,20 +1,24 @@
 'use client';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
-import { Bookmark, Check, Download, Plus, Printer } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { Bookmark, Check, Download, Plus, Printer, Rotate3d } from 'lucide-react';
 import type { Fact, Watch } from '@/lib/schema';
 import { toggleWatch, useSaved } from '@/lib/collection';
 import { toMarkdown } from '@/lib/markdown';
 import { SIMS } from '@/lib/sim';
 import { normalize } from '@/lib/manuals/verify';
-import { WatchDiagram } from '../watch/WatchDiagram';
+import { WatchView } from '../watch/WatchView';
+import { Rail, type Tile } from '../home/Tiles';
 import { PhotoHotspots } from '../watch/PhotoHotspots';
 import type { Hotspot } from '@/lib/photo';
 import { PageFan } from '../motion/PageFan';
 import { Cite } from './Cited';
 import { Troubleshoot } from './Troubleshoot';
 
-export function ManualView({ watch }: { watch: Watch }) {
+export function ManualView({ watch, others }: { watch: Watch; others: Tile[] }) {
+  const [flipped, setFlipped] = useState(false);
+  const [flat, setFlat] = useState(false);
+  const noModel = useCallback(() => setFlat(true), []);
   const saved = useSaved();
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState(watch.buttons[0]?.id ?? null);
@@ -57,21 +61,28 @@ export function ManualView({ watch }: { watch: Watch }) {
   };
 
   return (
-    <div className="surfacing grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-      <aside className="no-print lg:sticky lg:top-6 lg:self-start">
+    <div className="space-y-24">
+    <div className="surfacing grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-12">
+      <aside className="no-print flex flex-col lg:sticky lg:top-0 lg:order-2 lg:h-[calc(100vh-5rem)] lg:self-start lg:py-4">
         {photo && (
           <div className="mb-3 flex justify-center gap-2" role="group" aria-label="Show buttons on">
             <button type="button" className={`btn ${onPhoto ? '' : 'btn-primary'}`} aria-pressed={!onPhoto} onClick={() => setOnPhoto(false)}>Diagram</button>
             <button type="button" className={`btn ${onPhoto ? 'btn-primary' : ''}`} aria-pressed={onPhoto} onClick={() => setOnPhoto(true)}>Your photo</button>
           </div>
         )}
-        <div className="mx-auto max-w-[24rem]">
+        <div className="h-[55vh] lg:h-auto lg:min-h-0 lg:flex-1">
           {photo && onPhoto
-            ? <PhotoHotspots url={photo.url} spots={photo.spots} buttons={watch.buttons} selected={selected} onPress={setSelected} />
-            : <WatchDiagram watch={watch} screen={null} selected={selected} onPress={setSelected} />}
+            ? <div className="mx-auto max-w-[24rem]"><PhotoHotspots url={photo.url} spots={photo.spots} buttons={watch.buttons} selected={selected} onPress={setSelected} /></div>
+            : <WatchView watch={watch} screen={null} selected={selected} onPress={setSelected} flipped={flipped} onFlat={noModel} />}
         </div>
+        {!flat && !onPhoto && (
+          <div className="flex flex-wrap items-center justify-center gap-x-4 text-sm text-muted">
+            <button type="button" className="btn btn-quiet" aria-pressed={flipped} onClick={() => setFlipped(!flipped)}><Rotate3d size={16} /> {flipped ? 'Show the front' : 'Turn it over'}</button>
+            <span>Drag to turn it</span>
+          </div>
+        )}
         {button && (
-          <div key={button.id} className="card enter mt-4 p-4" aria-live="polite">
+          <div key={button.id} className="card enter mt-2 p-4 lg:max-h-[32vh] lg:overflow-y-auto" aria-live="polite">
             <h2 className="font-semibold">{button.label === 'Crown' ? 'Crown' : `${button.label}: ${button.name}`}</h2>
             <p className="text-ink-2">{button.summary}</p>
             <ul className="mt-2 space-y-2 text-sm">
@@ -81,13 +92,12 @@ export function ManualView({ watch }: { watch: Watch }) {
             </ul>
           </div>
         )}
-        <p className="mt-2 text-center text-sm text-muted">Select a button on the watch to see what it does</p>
       </aside>
 
-      <div className="min-w-0 space-y-10">
-        <header>
+      <div className="min-w-0 space-y-12 lg:order-1">
+        <header className="lg:flex lg:min-h-[80vh] lg:flex-col lg:justify-center">
           <p className="text-muted">{watch.brand} · {watch.kind}</p>
-          <h1 className={`display stretch mt-1 text-balance ${watch.model.length > 10 ? 'text-5xl sm:text-6xl' : 'text-6xl sm:text-7xl'}`}>{watch.model.replaceAll('-', '\u2011')}</h1>
+          <h1 className={`display stretch mt-1 text-balance ${watch.model.length > 10 ? 'text-6xl sm:text-8xl' : 'text-7xl sm:text-9xl'}`}>{watch.model.replaceAll('-', '\u2011')}</h1>
           <p className="mt-4 max-w-xl text-lg text-ink-2">{watch.intro}</p>
           <p className="mt-2 text-sm text-muted">{watch.caveat}</p>
           <p className="mt-2 text-sm">
@@ -96,7 +106,7 @@ export function ManualView({ watch }: { watch: Watch }) {
           </p>
           <div className="no-print mt-5 flex flex-wrap gap-2">
             {SIMS[watch.id] && <Link href={`/watch/${watch.id}/go`} className="btn btn-primary">Get me there</Link>}
-            <button type="button" className="btn btn-primary" onClick={() => toggleWatch(watch.id)} aria-pressed={inCollection}>
+            <button type="button" className={`btn ${SIMS[watch.id] ? '' : 'btn-primary'}`} onClick={() => toggleWatch(watch.id)} aria-pressed={inCollection}>
               {inCollection ? <><Check size={16} /> In your collection</> : <><Plus size={16} /> Save to collection</>}
             </button>
             <button type="button" className="btn" onClick={() => window.print()}><Printer size={16} /> Print</button>
@@ -161,6 +171,8 @@ export function ManualView({ watch }: { watch: Watch }) {
           <Troubleshoot watch={watch} />
         </section>
       </div>
+    </div>
+    <div className="no-print"><Rail title="Other watches" watches={others} /></div>
     </div>
   );
 }
