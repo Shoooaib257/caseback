@@ -35,6 +35,8 @@ export const Identity = z.object({
   alsoCalled: z.array(z.string()), kind: z.string(), intro: z.string(), caveat: z.string(),
   face: z.enum(['digital', 'anadigi', 'analog']), shape: z.enum(['square', 'octagon', 'round']),
   features: z.array(z.string()),
+  /** Read from the text alone, so where the buttons sit is unknown and no watch is drawn with them. */
+  unplaced: z.boolean().optional(),
   source: z.object({ title: z.string(), url: z.string().url(), textChecked: z.boolean() }),
 });
 export const Watch = Identity.extend(Manual.shape);

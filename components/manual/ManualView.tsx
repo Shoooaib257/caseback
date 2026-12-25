@@ -13,6 +13,7 @@ import { PhotoHotspots } from '../watch/PhotoHotspots';
 import type { Hotspot } from '@/lib/photo';
 import { PageFan } from '../motion/PageFan';
 import { Cite } from './Cited';
+import { ManualPage } from './ManualPage';
 import { Troubleshoot } from './Troubleshoot';
 
 export function ManualView({ watch, others }: { watch: Watch; others: Tile[] }) {
@@ -43,7 +44,8 @@ export function ManualView({ watch, others }: { watch: Watch; others: Tile[] }) 
 
   const facts = (title: string, list: Fact[], missing: string) => {
     const shown = list.filter((f) => has(title, f.title, f.text));
-    if (q && !shown.length) return null;
+    // A guide read from text alone may simply not have picked a section up, so do not claim the manual lacks it.
+    if ((q || watch.unplaced) && !shown.length) return null;
     return (
       <section>
         <h2 className="text-2xl font-semibold">{title}</h2>
@@ -71,14 +73,21 @@ export function ManualView({ watch, others }: { watch: Watch; others: Tile[] }) 
           </div>
         )}
         <div className="h-[55vh] lg:h-auto lg:min-h-0 lg:flex-1">
-          {photo && onPhoto
+          {watch.unplaced
+            ? <ManualPage id={watch.id} url={watch.source.url} page={button?.uses[0]?.cite.page ?? 1} />
+            : photo && onPhoto
             ? <div className="mx-auto max-w-[24rem]"><PhotoHotspots url={photo.url} spots={photo.spots} buttons={watch.buttons} selected={selected} onPress={setSelected} /></div>
             : <WatchView watch={watch} screen={null} selected={selected} onPress={setSelected} flipped={flipped} onFlat={noModel} />}
         </div>
-        {!flat && !onPhoto && (
+        {!flat && !onPhoto && !watch.unplaced && (
           <div className="flex flex-wrap items-center justify-center gap-x-4 text-sm text-muted">
             <button type="button" className="btn btn-quiet" aria-pressed={flipped} onClick={() => setFlipped(!flipped)}><Rotate3d size={16} /> {flipped ? 'Show the front' : 'Turn it over'}</button>
             <span>Drag to turn it</span>
+          </div>
+        )}
+        {watch.unplaced && watch.buttons.length > 0 && (
+          <div className="flex flex-wrap justify-center gap-2" role="group" aria-label="Buttons named in the manual">
+            {watch.buttons.map((b) => <button key={b.id} type="button" className={`btn ${selected === b.id ? 'btn-primary' : ''}`} aria-pressed={selected === b.id} onClick={() => setSelected(b.id)}>{b.label}</button>)}
           </div>
         )}
         {button && (
@@ -102,7 +111,7 @@ export function ManualView({ watch, others }: { watch: Watch; others: Tile[] }) 
           <p className="mt-2 text-sm text-muted">{watch.caveat}</p>
           <p className="mt-2 text-sm">
             <a className="underline underline-offset-4" href={watch.source.url} target="_blank" rel="noreferrer">{watch.source.title}</a>
-            <span className="text-muted">{watch.source.textChecked ? ' · every instruction checked against this text' : ' · read from page images, not text-checked'}</span>
+            <span className="text-muted">{watch.source.textChecked ? ' · every instruction checked against this text' : watch.unplaced ? ' · scanned, not searchable' : ' · read from page images, not text-checked'}</span>
           </p>
           <div className="no-print mt-5 flex flex-wrap gap-2">
             {SIMS[watch.id] && <Link href={`/watch/${watch.id}/go`} className="btn btn-primary">Get me there</Link>}
@@ -112,7 +121,7 @@ export function ManualView({ watch, others }: { watch: Watch; others: Tile[] }) 
             <button type="button" className="btn" onClick={() => window.print()}><Printer size={16} /> Print</button>
             <button type="button" className="btn" onClick={download}><Download size={16} /> Download</button>
           </div>
-          <PageFan id={watch.id} url={watch.source.url} />
+          {!watch.unplaced && <PageFan id={watch.id} url={watch.source.url} />}
         </header>
 
         <div className="no-print">
@@ -149,7 +158,7 @@ export function ManualView({ watch, others }: { watch: Watch; others: Tile[] }) 
         </div>
 
         {facts('Changing modes', watch.modes, 'modes')}
-        {(!q || watch.symbols.some((s) => has('symbols display', s.symbol, s.meaning))) && (
+        {!watch.unplaced && (!q || watch.symbols.some((s) => has('symbols display', s.symbol, s.meaning))) && (
           <section>
             <h2 className="text-2xl font-semibold">Display symbols</h2>
             {!watch.symbols.length && <p className="mt-2 text-muted">This manual does not list display symbols.</p>}
@@ -166,10 +175,12 @@ export function ManualView({ watch, others }: { watch: Watch; others: Tile[] }) 
         {facts('Special features', watch.special, 'any special features')}
         {facts('Battery', watch.battery, 'the battery')}
         {facts('Water resistance', watch.water, 'water resistance')}
-        <section>
-          <h2 className="mb-3 text-2xl font-semibold">Troubleshooting</h2>
-          <Troubleshoot watch={watch} />
-        </section>
+        {!watch.unplaced && (
+          <section>
+            <h2 className="mb-3 text-2xl font-semibold">Troubleshooting</h2>
+            <Troubleshoot watch={watch} />
+          </section>
+        )}
       </div>
     </div>
     <div className="no-print"><Rail title="Other watches" watches={others} /></div>

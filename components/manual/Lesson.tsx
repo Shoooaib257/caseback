@@ -6,6 +6,7 @@ import type { Lesson, Watch } from '@/lib/schema';
 import { toggleBookmark, useSaved } from '@/lib/collection';
 import { WatchView } from '../watch/WatchView';
 import { Cite } from './Cited';
+import { ManualPage } from './ManualPage';
 
 export function LessonView({ watch, lesson }: { watch: Watch; lesson: Lesson }) {
   const [at, setAt] = useState(0);
@@ -49,7 +50,11 @@ export function LessonView({ watch, lesson }: { watch: Watch; lesson: Lesson }) 
   return (
     <div className="teach">
       <div className="teach-stage">
-        <div className="teach-watch"><WatchView watch={watch} screen={screen ?? null} target={done ? null : step.button} onPress={onPress} crown={crown} /></div>
+        <div className="teach-watch">
+          {watch.unplaced
+            ? <ManualPage id={watch.id} url={watch.source.url} page={step.cite.page} />
+            : <WatchView watch={watch} screen={screen ?? null} target={done ? null : step.button} onPress={onPress} crown={crown} />}
+        </div>
       </div>
       <div className="teach-text">
         <div className="flex items-center justify-between gap-3">
@@ -89,7 +94,7 @@ export function LessonView({ watch, lesson }: { watch: Watch; lesson: Lesson }) 
             ? <button type="button" className="btn btn-primary flex-1" onClick={() => go(0)}>Start again</button>
             : <button type="button" className="btn btn-primary flex-1" onClick={() => go(at + 1)}>{at === last ? 'Finish' : 'Next'} <ArrowRight size={16} /></button>}
         </div>
-        {!done && step.button && <p className="mt-3 text-sm text-muted">Or press the highlighted button on the watch</p>}
+        {!done && step.button && !watch.unplaced && <p className="mt-3 text-sm text-muted">Or press the highlighted button on the watch</p>}
       </div>
     </div>
   );

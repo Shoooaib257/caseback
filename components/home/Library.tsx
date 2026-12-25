@@ -5,6 +5,7 @@ import { X } from 'lucide-react';
 import { toggleBookmark, toggleWatch, useSaved } from '@/lib/collection';
 import { searchWatches, type Summary } from '@/lib/search';
 import { WatchTile, type Tile } from './Tiles';
+import { CatalogResults } from './Catalog';
 
 const Row = ({ w }: { w: Summary }) => (
   <Link href={`/watch/${w.id}`} className="card flex flex-1 items-baseline justify-between gap-3 p-4 transition-colors hover:border-accent">
@@ -21,6 +22,7 @@ export function Search({ watches }: { watches: Summary[] }) {
       <h2 id="search-h" className="text-2xl font-semibold">Find by name or number</h2>
       <input type="search" aria-label="Search by brand, model or module" className="field mt-3" placeholder="F-91W, 5611, Seiko" value={query} onChange={(e) => setQuery(e.target.value)} />
       <ul className="mt-3 grid gap-2 sm:grid-cols-2">{found.map((w) => <li key={w.id} className="flex"><Row w={w} /></li>)}</ul>
+      <CatalogResults query={query} />
       {!found.length && (
         <p className="mt-3 text-ink-2">No manual loaded for “{query}” yet. <Link className="underline" href={`/identify?mode=describe&text=${encodeURIComponent(query)}`}>Identify it and fetch one</Link></p>
       )}

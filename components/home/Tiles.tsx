@@ -5,7 +5,7 @@ import { AlarmClock, CalendarDays, Hourglass, Lightbulb, RotateCw, Timer, Watch 
 import type { Screen, Watch } from '@/lib/schema';
 import { WatchDiagram } from '../watch/WatchDiagram';
 
-export type Tile = Pick<Watch, 'id' | 'brand' | 'model' | 'module' | 'face' | 'shape' | 'features' | 'buttons'>;
+export type Tile = Pick<Watch, 'id' | 'brand' | 'model' | 'module' | 'face' | 'shape' | 'features' | 'buttons' | 'unplaced'>;
 
 const ICONS: [RegExp, LucideIcon, string][] = [
   [/stopwatch/i, Timer, 'Stopwatch'], [/countdown|timer/i, Hourglass, 'Timer'], [/alarm/i, AlarmClock, 'Alarm'],
@@ -26,7 +26,7 @@ function Picture({ watch }: { watch: Tile }) {
       try {
         const { still } = await import('../watch/model');
         await document.fonts?.ready;
-        if (!gone) setSrc(still(watch, SHOWN, document.documentElement.classList.contains('lit')));
+        if (!gone) setSrc(still(watch.unplaced ? { ...watch, buttons: [] } : watch, SHOWN, document.documentElement.classList.contains('lit')));
       } catch { setFlat(true); }
     };
     const view = new IntersectionObserver(([e]) => { if (e?.isIntersecting && !seen) { seen = true; void take(); } }, { rootMargin: '200px' });

@@ -1,0 +1,221 @@
+/**
+ * Builds data/catalog.json from makers' own sites. Resumable: run it again and it
+ * carries on. One polite queue per site, robots.txt obeyed, and a site that
+ * refuses three times running is left alone.
+ *
+ *   npx tsx scripts/catalog.ts            every source
+ *   npx tsx scripts/catalog.ts casio      just one (casio, seiko, boat, shops, commons)
+ */
+import { appendFile, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+import { blocks } from '../lib/manuals/layout';
+import { features, lessons } from '../lib/manuals/parse';
+import { sheets } from '../lib/manuals/pdf';
+
+const DIR = '.cache/catalog';
+const UA = 'Mozilla/5.0 (compatible; Caseback)';
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+class Blocked extends Error {}
+const refusals = new Map<string, number>();
+const rules = new Map<string, Promise<RegExp[]>>();
+
+/** The "User-agent: *" Disallow lines, as patterns over the path. */
+function robots(origin: string) {
+  let found = rules.get(origin);
+  if (!found) {
+    found = fetch(`${origin}/robots.txt`, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(20_000) })
+      .then((r) => (r.ok ? r.text() : ''), () => '')
+      .then((text) => {
+        const out: RegExp[] = [];
+        let ours = false, agents = false;
+        for (const line of text.split(/\r?\n/)) {
+          const [key = '', ...rest] = line.split('#')[0]!.split(':');
+          const value = rest.join(':').trim();
+          if (/^user-agent$/i.test(key.trim())) { ours = (agents && ours) || value === '*'; agents = true; continue; }
+          agents = false;
+          if (ours && value && /^disallow$/i.test(key.trim())) {
+            out.push(new RegExp(`^${value.replace(/[.+?^{}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}`));
+          }
+        }
+        return out;
+      });
+    rules.set(origin, found);
+  }
+  return found;
+}
+
+/** null when the thing is not there. Waits and retries when the site asks us to slow down. */
+async function get(address: string, pause: number): Promise<Response | null> {
+  const url = new URL(address);
+  if ((await robots(url.origin)).some((r) => r.test(url.pathname + url.search))) throw new Blocked(`${url.host}: robots.txt says no`);
+  for (let attempt = 0; attempt < 3; attempt++) {
+    await sleep(pause);
+    const res = await fetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(60_000) }).catch(() => null);
+    if (res && res.status !== 429 && res.status !== 403 && res.status < 500) { refusals.set(url.host, 0); return res.ok ? res : null; }
+    const count = (refusals.get(url.host) ?? 0) + 1;
+    refusals.set(url.host, count);
+    if (count >= 3) throw new Blocked(`${url.host}: refused ${count} times running (${res?.status ?? 'no answer'})`);
+    await sleep(15_000 * count);
+  }
+  return null;
+}
+
+type Row = Record<string, unknown> & { key: string };
+
+/** Each source writes one line per thing tried, so nothing is asked for twice. */
+async function source(name: string) {
+  const path = `${DIR}/${name}.jsonl`;
+  const lines = (await readFile(path, 'utf8').catch(() => '')).split('\n').filter(Boolean);
+  const done = new Set(lines.map((l) => (JSON.parse(l) as Row).key));
+  return { done, save: async (row: Row) => { done.add(row.key); await appendFile(path, `${JSON.stringify(row)}\n`); } };
+}
+
+/** Reads a manual, keeps its text and the few facts we list, and lets the PDF go. */
+async function manual(res: Response, textName: string) {
+  const bytes = new Uint8Array(await res.arrayBuffer());
+  if (Buffer.from(bytes.subarray(0, 5)).toString() !== '%PDF-') return null;
+  const raw = await sheets(bytes);
+  const layout = blocks(raw);
+  const text = layout.flatMap((b) => b.lines).join('\n');
+  await writeFile(`${DIR}/text/${textName}.txt`, text);
+  return { features: features(text), text: text.length > 300, lessons: lessons(layout).length };
+}
+
+async function casio() {
+  const { done, save } = await source('casio');
+  let next = 100;
+  const worker = async () => {
+    for (let m = next++; m <= 5999; m = next++) {
+      if (done.has(String(m))) continue;
+      const url = `https://www.casio.com/content/dam/casio/global/support/manuals/watches/pdf/${Math.floor(m / 100)}/${m}/qw${m}_EN.pdf`;
+      const res = await get(url, 250);
+      let found: object | null = null;
+      try { found = res && await manual(res, `casio-${m}`); } catch (e) { console.warn('casio', m, (e as Error).message); continue; }
+      await save({ key: String(m), ...(found && { brand: 'Casio', name: `Module ${m}`, module: String(m), kind: 'manual', url, ...found }) });
+      if (m % 250 === 0) console.log('casio at', m);
+    }
+  };
+  // Two at a time: most of the wait is the download itself.
+  await Promise.all([worker(), worker(), worker()]);
+}
+
+async function seiko() {
+  const { done, save } = await source('seiko');
+  const links = new Map<string, string>();
+  for (let index = 0; index <= 9; index++) {
+    const res = await get(`https://www.seikowatches.com/us-en/customerservice/instruction?idx=${index}&language=en`, 1000);
+    for (const [, href, label] of (await res?.text() ?? '').matchAll(/href="([^"]+\.pdf)"[^>]*>\s*([^<]*)/g)) {
+      const calibre = /Instruction of ([0-9A-Z]{4})\b/.exec(label!)?.[1];
+      if (calibre && !links.has(calibre)) links.set(calibre, new URL(href!, 'https://www.seikowatches.com').href);
+    }
+  }
+  console.log('seiko calibres', links.size);
+  for (const [calibre, url] of links) {
+    if (done.has(calibre)) continue;
+    const res = await get(url, 600);
+    let found: object | null = null;
+    try { found = res && await manual(res, `seiko-${calibre}`); } catch (e) { console.warn('seiko', calibre, (e as Error).message); continue; }
+    await save({ key: calibre, ...(found && { brand: 'Seiko', name: `Calibre ${calibre}`, module: calibre, kind: 'manual', url, ...found }) });
+  }
+}
+
+async function boat() {
+  const { done, save } = await source('boat');
+  const map = await get('https://support.boat-lifestyle.com/sitemap_posts.xml', 500);
+  const pages = [...(await map?.text() ?? '').matchAll(/<loc>([^<]+\/articles\/(?:smart-watches|wearables)\/[^<]+)<\/loc>/g)].map((m) => m[1]!);
+  console.log('boat watch articles', pages.length);
+  for (const page of pages) {
+    const slug = page.split('/').at(-2)!;
+    if (done.has(slug)) continue;
+    const html = await (await get(page, 2000))?.text() ?? '';
+    const url = /https:\/\/prod4-sprcdn-assets\.sprinklr\.com\/200052\/[^"\s]+\.pdf/.exec(html)?.[0];
+    const res = url ? await get(url, 1000) : null;
+    let found: object | null = null;
+    try { found = res && await manual(res, `boat-${slug}`); } catch (e) { console.warn('boat', slug, (e as Error).message); continue; }
+    const name = slug.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+    await save({ key: slug, ...(found && { brand: 'boAt', name, module: slug, kind: 'manual', url, india: true, ...found }) });
+  }
+}
+
+const SHOPS = [
+  { brand: 'Noise', host: 'www.gonoise.com', currency: 'INR', india: true, only: /smart ?watch/i },
+  { brand: 'Fire-Boltt', host: 'www.fireboltt.com', currency: 'INR', india: true, only: /watch/i },
+  { brand: 'boAt', host: 'www.boat-lifestyle.com', currency: 'INR', india: true, only: /smart ?watch/i },
+  { brand: 'Argos', host: 'argoswatch.com', currency: 'INR', india: true, only: /watch|leather|bracelet/i },
+  { brand: 'Delhi Watch Company', host: 'delhiwatchcompany.com', currency: 'INR', india: true, only: /./ },
+  { brand: 'Bangalore Watch Company', host: 'bangalorewatchco.in', currency: 'INR', india: true, only: /./ },
+  { brand: 'Timex', host: 'timex.com', currency: 'USD', india: false, only: /^watch$/i },
+];
+const NOT_WATCHES = /strap|band\b|earbuds|buds\b|headphone|speaker|charger|cable|warranty|gift ?card|apparel|ring\b/i;
+
+interface Product { title: string; handle: string; product_type: string; images: { src: string }[]; variants: { price: string }[] }
+
+async function shops() {
+  await Promise.all(SHOPS.map(async (shop) => {
+    const { done, save } = await source(`shop-${shop.host}`);
+    try {
+      for (let page = 1; page <= 8; page++) {
+        const res = await get(`https://${shop.host}/products.json?limit=250&page=${page}`, 6000);
+        const { products = [] } = (await res?.json().catch(() => ({}))) as { products?: Product[] };
+        if (!products.length) break;
+        for (const p of products) {
+          const kind = `${p.product_type} ${p.title}`;
+          if (done.has(p.handle) || NOT_WATCHES.test(kind) || !(shop.only.test(p.product_type) || shop.only.test(p.title))) continue;
+          const price = Number(p.variants[0]?.price);
+          await save({
+            key: p.handle, brand: shop.brand, name: p.title.slice(0, 90), module: '', kind: 'card', features: [], text: false,
+            url: `https://${shop.host}/products/${p.handle}`, image: p.images[0]?.src, india: shop.india,
+            ...(price > 0 && { price, currency: shop.currency }),
+          });
+        }
+      }
+      console.log(shop.brand, done.size, 'cards');
+    } catch (e) { console.warn(shop.brand, (e as Error).message); }
+  }));
+}
+
+/** HMT and Titan publish no feed, so their cards are photographs from Wikimedia Commons. */
+async function commons() {
+  const { done, save } = await source('commons');
+  for (const brand of ['HMT', 'Titan']) {
+    const query = new URLSearchParams({ action: 'query', format: 'json', generator: 'search', gsrnamespace: '6', gsrlimit: '30', gsrsearch: `${brand} wristwatch`, prop: 'imageinfo', iiprop: 'url', iiurlwidth: '480' });
+    const res = await get(`https://commons.wikimedia.org/w/api.php?${query}`, 3000);
+    const body = (await res?.json()) as { query?: { pages: Record<string, { title: string; imageinfo?: { thumburl: string; descriptionurl: string }[] }> } } | undefined;
+    for (const p of Object.values(body?.query?.pages ?? {})) {
+      const info = p.imageinfo?.[0];
+      const name = p.title.replace(/^File:|\.\w+$/g, '');
+      if (!info || done.has(name) || !new RegExp(`\\b${brand}\\b`, 'i').test(name) || !/\.jpe?g$|\.png$/i.test(p.title)) continue;
+      await save({ key: name, brand, name, module: '', kind: 'card', features: [], text: false, url: info.descriptionurl, image: info.thumburl, india: true });
+    }
+  }
+}
+
+/** Every row that found something, newest wins. */
+async function collect() {
+  const all = new Map<string, Row>();
+  for (const file of (await readdir(DIR)).filter((f) => f.endsWith('.jsonl'))) {
+    for (const line of (await readFile(`${DIR}/${file}`, 'utf8')).split('\n').filter(Boolean)) {
+      const row = JSON.parse(line) as Row;
+      if (row.brand) all.set(`${file}:${row.key}`, row);
+    }
+  }
+  const entries = [...all.values()].map(({ key: _, lessons: __, ...entry }) => entry);
+  await writeFile('data/catalog.json', `[\n${entries.map((e) => JSON.stringify(e)).join(',\n')}\n]\n`);
+  const tally: Record<string, { manuals: number; withLessons: number; cards: number }> = {};
+  for (const row of all.values()) {
+    const t = (tally[row.brand as string] ??= { manuals: 0, withLessons: 0, cards: 0 });
+    if (row.kind === 'card') t.cards++; else { t.manuals++; if ((row.lessons as number) > 0) t.withLessons++; }
+  }
+  console.table(tally);
+  console.log(entries.length, 'watches in data/catalog.json');
+}
+
+const SOURCES: Record<string, () => Promise<void>> = { casio, seiko, boat, shops, commons };
+
+await mkdir(`${DIR}/text`, { recursive: true });
+const chosen = process.argv.slice(2);
+if (chosen[0] !== 'collect') {
+  await Promise.all(Object.entries(SOURCES).filter(([name]) => !chosen.length || chosen.includes(name)).map(([name, run]) =>
+    run().catch((e) => console.warn(`${name} stopped: ${(e as Error).message}`))));
+}
+await collect();

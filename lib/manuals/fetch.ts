@@ -4,15 +4,17 @@ import 'server-only';
 export const MAKERS = [
   'casio.com', 'seikowatches.com', 'citizenwatch.com', 'citizenwatch-global.com', 'citizen.jp', 'timex.com',
   'orient-watch.com', 'garmin.com', 'fossil.com', 'tissotwatches.com', 'hamiltonwatch.com', 'suunto.com',
-  'polar.com', 'amazfit.com', 'swatch.com', 'bulova.com', 'apple.com', 'samsung.com',
+  'polar.com', 'amazfit.com', 'swatch.com', 'bulova.com', 'apple.com', 'samsung.com', 'boat-lifestyle.com',
 ];
+// boAt's support site serves its manuals from a shared host, so only its own folder there counts.
+const FILES = ['https://prod4-sprcdn-assets.sprinklr.com/200052/'];
 const MAX_BYTES = 25 * 1024 * 1024;
 
 export function allowedUrl(value: string): URL | null {
   let url: URL;
   try { url = new URL(value); } catch { return null; }
   if (url.protocol !== 'https:' || url.username || url.password || url.port) return null;
-  return MAKERS.some((d) => url.hostname === d || url.hostname.endsWith(`.${d}`)) ? url : null;
+  return FILES.some((f) => url.href.startsWith(f)) || MAKERS.some((d) => url.hostname === d || url.hostname.endsWith(`.${d}`)) ? url : null;
 }
 
 /** Downloads a PDF from an allowed maker, re-checking every redirect. */
