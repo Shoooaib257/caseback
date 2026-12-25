@@ -52,7 +52,8 @@ export async function readManual(ask: Ask, id: string, url: string, pdf: Uint8Ar
   if (raw.length > 120) throw new UserError('That manual is too long to read automatically.', 'too-long', 422);
   const layout = blocks(raw);
   const text = layout.flatMap((b) => b.lines).join('\n');
-  const found = lessons(layout);
+  // The parser knows how Casio lays out a procedure. On other makers' tables it reads nonsense.
+  const found = normalize(ask.brand) === 'casio' ? lessons(layout) : [];
 
   if (found.length < 2 && process.env.GEMINI_API_KEY) {
     try { return await readWithAi(ask, id, url, pdf, say); }
@@ -66,8 +67,8 @@ export async function readManual(ask: Ask, id: string, url: string, pdf: Uint8Ar
   return {
     ...manual, id, brand: ask.brand, model: ask.model, module: ask.module ?? '', alsoCalled: [],
     kind: 'From the official manual', face: 'digital', shape: 'square', unplaced: true, features: features(text),
-    intro: manual.lessons.length ? `${manual.lessons.length} procedures, read from the maker's own manual.`
-      : searchable ? 'This manual has no numbered procedures, so it opens as its original pages.' : 'This manual is scanned pictures, so it opens as its original pages.',
+    intro: manual.lessons.length ? `${manual.lessons.length} ${manual.lessons.length === 1 ? 'procedure' : 'procedures'}, read from the maker's own manual.`
+      : searchable ? 'This manual opens as its original pages.' : 'This manual is scanned pictures, so it opens as its original pages.',
     caveat: `Check that the back of your watch shows ${ask.module || ask.model}.`,
     source: { title: `${ask.brand} official manual`, url, textChecked: searchable },
   };

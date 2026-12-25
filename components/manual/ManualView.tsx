@@ -129,7 +129,7 @@ export function ManualView({ watch, others }: { watch: Watch; others: Tile[] }) 
           <input id="q" type="search" className="field" placeholder="Search this manual" value={query} onChange={(e) => setQuery(e.target.value)} />
         </div>
 
-        <section className="no-print">
+        <section className="no-print" hidden={watch.unplaced && !watch.lessons.length}>
           <h2 className="text-2xl font-semibold">Learn</h2>
           {!lessons.length && <p className="mt-2 text-muted">No lesson matches “{query}”.</p>}
           <ul className="mt-3 grid gap-2 sm:grid-cols-2">
