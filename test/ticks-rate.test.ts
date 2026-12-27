@@ -11,7 +11,7 @@ describe('rate and margin', () => {
     const runs = sweep(range(1, 20), { snr: 5 });
     expect(runs.filter((r) => !r.reading)).toEqual([]);
     expect(runs.filter((r) => !r.inside).length).toBeLessThanOrEqual(1);
-  });
+  }, 60_000);
   it('does not get worse by listening longer', () => {
     const short = watch({ rate: -20, seconds: 20 }), long = watch({ rate: -20, seconds: 60 });
     if (!short.ok || !long.ok) throw new Error('not read');

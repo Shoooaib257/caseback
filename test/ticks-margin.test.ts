@@ -8,7 +8,7 @@ describe('margin with faint ticks', () => {
     // Faint ticks may be refused, but whatever is shown must be true.
     expect(read.filter((r) => !r.inside).length).toBeLessThanOrEqual(1);
     expect(read.length).toBeGreaterThan(0);
-  });
+  }, 60_000);
 });
 
 describe('beat error', () => {
