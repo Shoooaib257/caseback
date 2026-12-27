@@ -60,7 +60,11 @@ export function findBeat(values: Float32Array, envRate: number, beats: readonly 
   return best;
 }
 
-export interface Options { quartz?: boolean }
+export interface Options {
+  quartz?: boolean;
+  /** The beat already found, so only it need be searched. */
+  bph?: number;
+}
 export type Result =
   | { ok: false; reason: 'quiet' | 'noisy' | 'quartz' | 'settling' }
   | { ok: true; bph: number; rate: number; margin: number; beatError: number | null; score: number };
@@ -147,9 +151,9 @@ function onceASecond(v: Float32Array, envRate: number, matched: Float64Array) {
   return peak > 2.5 * height(matched);
 }
 
-export function analyse(values: Float32Array, envRate: number, { quartz = false }: Options = {}): Result {
+export function analyse(values: Float32Array, envRate: number, { quartz = false, bph }: Options = {}): Result {
   if (!values.some((x) => x > SILENT)) return { ok: false, reason: 'quiet' };
-  const found = findBeat(values, envRate, quartz ? [3600] : BEATS);
+  const found = findBeat(values, envRate, quartz ? [3600] : bph ? [bph] : BEATS);
   const v = clean(values);
   const length = pairLength(found.bph, found.rate, envRate);
   if (!quartz && onceASecond(v, envRate, fold(v, length))) return { ok: false, reason: 'quartz' };
