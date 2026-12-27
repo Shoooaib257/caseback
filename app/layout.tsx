@@ -20,6 +20,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             <Link href="/identify" className="btn btn-quiet !px-2 sm:!px-3">Identify</Link>
             <Link href="/collection" className="btn btn-quiet !px-2 sm:!px-3">Collection</Link>
             <Link href="/play" className="btn btn-quiet !px-2 sm:!px-3">Play</Link>
+            <Link href="/doctor" className="btn btn-quiet max-sm:!hidden sm:!px-3">Doctor</Link>
             <BacklightButton />
           </nav>
         </header>

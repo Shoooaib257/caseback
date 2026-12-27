@@ -6,6 +6,7 @@ import type { Fact, Watch } from '@/lib/schema';
 import { toggleWatch, useSaved } from '@/lib/collection';
 import { toMarkdown } from '@/lib/markdown';
 import { SIMS } from '@/lib/sim';
+import { movements } from '@/data/movements';
 import { normalize } from '@/lib/manuals/verify';
 import { WatchView } from '../watch/WatchView';
 import { Rail, type Tile } from '../home/Tiles';
@@ -62,6 +63,8 @@ export function ManualView({ watch, others }: { watch: Watch; others: Tile[] }) 
     );
   };
 
+  const movement = watch.brand === 'Seiko' ? movements.find((m) => m.calibre === watch.module) : undefined;
+
   return (
     <div className="space-y-24">
     <div className="surfacing grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-12">
@@ -114,6 +117,7 @@ export function ManualView({ watch, others }: { watch: Watch; others: Tile[] }) 
             <span className="text-muted">{watch.source.textChecked ? ' · every instruction checked against this text' : watch.unplaced ? ' · scanned, not searchable' : ' · read from page images, not text-checked'}</span>
           </p>
           <div className="no-print mt-5 flex flex-wrap gap-2">
+            {movement && <Link href={`/doctor?calibre=${movement.calibre}`} className="btn">Check its accuracy</Link>}
             {SIMS[watch.id] && <Link href={`/watch/${watch.id}/go`} className="btn btn-primary">Get me there</Link>}
             <button type="button" className={`btn ${SIMS[watch.id] ? '' : 'btn-primary'}`} onClick={() => toggleWatch(watch.id)} aria-pressed={inCollection}>
               {inCollection ? <><Check size={16} /> In your collection</> : <><Plus size={16} /> Save to collection</>}
