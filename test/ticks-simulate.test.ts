@@ -34,7 +34,8 @@ describe('simulated sound', () => {
   });
   it('is loud at the ticks and quiet between them', () => {
     const x = simulate(sound);
-    const loud = (from: number) => mean([...x.slice(Math.round(from * 24000), Math.round((from + 0.012) * 24000))].map(Math.abs));
+    // A tick rings for about a millisecond, so compare peaks: an average over the window would bury it.
+    const loud = (from: number) => Math.max(...x.slice(Math.round(from * 24000), Math.round((from + 0.012) * 24000)).map(Math.abs));
     const first = tickTimes(sound)[0]!;
     expect(loud(first)).toBeGreaterThan(2 * loud(first + 0.08));
   });
