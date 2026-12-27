@@ -59,3 +59,9 @@ export function findBeat(values: Float32Array, envRate: number) {
   }
   return best;
 }
+
+export interface Options { quartz?: boolean }
+export type Result =
+  | { ok: false; reason: 'quiet' | 'noisy' | 'quartz' | 'settling' }
+  | { ok: true; bph: number; rate: number; margin: number; beatError: number | null; score: number };
+export function analyse(_: Float32Array, __: number, ___?: Options): Result { return { ok: false, reason: 'noisy' }; }
