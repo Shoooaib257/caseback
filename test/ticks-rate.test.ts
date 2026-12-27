@@ -27,3 +27,10 @@ describe('rate and margin', () => {
     if (r.ok) expect(Math.abs(r.rate - 6)).toBeLessThanOrEqual(r.margin);
   });
 });
+
+describe('once the beat is known', () => {
+  it('only looks there', () => {
+    expect(watch({ rate: 9 }, { bph: 21600 })).toMatchObject({ ok: true, bph: 21600 });
+    expect(watch({ rate: 9 }, { bph: 28800 })).toMatchObject({ ok: false });
+  });
+});
