@@ -1,4 +1,39 @@
+/** Turns microphone samples into a loudness curve of the high frequencies, where ticks live. */
 export interface Envelope { values: Float32Array; rate: number }
-export function createEnvelope(_: number) { return { push(_: Float32Array) {}, get: (): Envelope => ({ values: new Float32Array(), rate: 0 }) }; }
-export const listen = (_: Float32Array, __: number): Envelope => ({ values: new Float32Array(), rate: 0 });
-export const clean = (v: Float32Array) => v;
+
+const CUT = 3000; // Hz; speech, hum and traffic are mostly below this
+
+export function createEnvelope(sampleRate: number) {
+  const step = Math.max(1, Math.round(sampleRate / 8000));
+  const a = 1 - Math.exp((-2 * Math.PI * CUT) / sampleRate);
+  let low1 = 0, low2 = 0, sum = 0, count = 0, length = 0;
+  let out = new Float32Array(8192);
+  return {
+    push(samples: Float32Array) {
+      for (const x of samples) {
+        // Two gentle high-passes in a row.
+        low1 += a * (x - low1);
+        const high = x - low1;
+        low2 += a * (high - low2);
+        sum += Math.abs(high - low2);
+        if (++count < step) continue;
+        if (length === out.length) { const more = new Float32Array(length * 2); more.set(out); out = more; }
+        out[length++] = sum / step;
+        sum = count = 0;
+      }
+    },
+    get: (): Envelope => ({ values: out.slice(0, length), rate: sampleRate / step }),
+  };
+}
+
+export function listen(samples: Float32Array, sampleRate: number) {
+  const env = createEnvelope(sampleRate);
+  env.push(samples);
+  return env.get();
+}
+
+/** Centres the curve on its usual level and stops bangs from outweighing ticks. */
+export function clean(values: Float32Array) {
+  const usual = values.slice().sort()[values.length >> 1] ?? 0;
+  return values.map((v) => Math.min(v, usual * 4) - usual);
+}
