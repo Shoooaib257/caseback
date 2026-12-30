@@ -4,13 +4,13 @@
  * refuses three times running is left alone.
  *
  *   npx tsx scripts/catalog.ts            every source
- *   npx tsx scripts/catalog.ts casio      just one (casio, seiko, citizen, miyota, tmi, boat, shops, commons)
+ *   npx tsx scripts/catalog.ts seiko      just one (seiko, citizen, miyota, tmi, boat, shops, commons)
  *   npx tsx scripts/catalog.ts seikomodels citizenmodels    model numbers, and the movement each one uses
  *   npx tsx scripts/catalog.ts collect    only rebuild the file from what was already fetched
  */
 import { appendFile, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { blocks } from '../lib/manuals/layout';
-import { crownLessons } from '../lib/manuals/crown';
+import { brand } from '../lib/manuals/brands';
 import { manualFor } from '../lib/calibres';
 import { features, lessons } from '../lib/manuals/parse';
 import { sheets } from '../lib/manuals/pdf';
@@ -80,33 +80,17 @@ async function share<T>(items: T[], visitors: number, visit: (item: T) => Promis
   await Promise.all(Array.from({ length: visitors }, async () => { for (const item of queue) await visit(item); }));
 }
 
-/** Reads a manual, keeps its text and the few facts we list, and lets the PDF go. */
-async function manual(res: Response, textName: string) {
+/** Reads a manual, keeps its text and the few facts we list, and lets the PDF go unless a better parser may want it. */
+async function manual(res: Response, textName: string, keep = false) {
   const bytes = new Uint8Array(await res.arrayBuffer());
   if (Buffer.from(bytes.subarray(0, 5)).toString() !== '%PDF-') return null;
   const raw = await sheets(bytes);
   const layout = blocks(raw);
   const text = layout.flatMap((b) => b.lines).join('\n');
   await writeFile(`${DIR}/text/${textName}.txt`, text);
-  return { features: features(text), text: text.length > 300, lessons: lessons(layout).length };
-}
-
-async function casio() {
-  const { done, save } = await source('casio');
-  let next = 100;
-  const worker = async () => {
-    for (let m = next++; m <= 5999; m = next++) {
-      if (done.has(String(m))) continue;
-      const url = `https://www.casio.com/content/dam/casio/global/support/manuals/watches/pdf/${Math.floor(m / 100)}/${m}/qw${m}_EN.pdf`;
-      const res = await get(url, 250);
-      let found: object | null = null;
-      try { found = res && await manual(res, `casio-${m}`); } catch (e) { console.warn('casio', m, (e as Error).message); continue; }
-      await save({ key: String(m), ...(found && { brand: 'Casio', name: `Module ${m}`, module: String(m), kind: 'manual', url, ...found }) });
-      if (m % 250 === 0) console.log('casio at', m);
-    }
-  };
-  // Two at a time: most of the wait is the download itself.
-  await Promise.all([worker(), worker(), worker()]);
+  const pdf = `${textName}.pdf`.toLowerCase();
+  if (keep) await writeFile(`${DIR}/pdf/${pdf}`, bytes);
+  return { features: features(text), text: text.length > 300, lessons: lessons(layout).length, ...(keep && { pdf }) };
 }
 
 async function seiko() {
@@ -248,13 +232,13 @@ async function seikoguides() {
     const url = new URL(pdf, SEIKO).href;
     const res = await get(url, 1000);
     let found: object | null = null;
-    try { found = res && await manual(res, `seiko-${covered[0]}`); } catch (e) { console.warn('seiko', calibre, (e as Error).message); continue; }
+    try { found = res && await manual(res, `seiko-${covered[0]}`, true); } catch (e) { console.warn('seiko', calibre, (e as Error).message); continue; }
     const name = covered.length > 3 ? `${covered[0]} to ${covered.at(-1)}` : covered.join('/');
     for (const c of covered.slice(1)) await save({ key: c });
     await save({ key: covered[0]!, ...(found && { brand: 'Seiko', name: `Calibre ${name}`, module: covered.join('/'), kind: 'manual', url, ...found }) });
   }
   const res = basic.url ? await get(basic.url, 1000) : null;
-  const found = res && await manual(res, 'seiko-basic');
+  const found = res && await manual(res, 'seiko-basic', true);
   if (found) await save({ key: 'basic', brand: 'Seiko', name: 'Basic analogue watches', module: basic.calibres.join('/'), kind: 'manual', url: basic.url, ...found });
 }
 
@@ -358,9 +342,10 @@ async function collect() {
     }
   }
   for (const row of all.values()) {
-    if (typeof row.pdf === 'string') row.lessons = crownLessons(blocks(await sheets(new Uint8Array(await readFile(`${DIR}/pdf/${row.pdf}`))))).length;
-    // The Casio parser misreads Seiko's tables, so what it counted there is not a guide.
-    else if (row.brand === 'Seiko') row.lessons = 0;
+    if (typeof row.pdf === 'string') {
+      const raw = await sheets(new Uint8Array(await readFile(`${DIR}/pdf/${row.pdf}`)));
+      row.lessons = brand(row.brand as string).lessons?.(blocks(raw), raw).length ?? 0;
+    } else if (row.brand === 'Seiko') row.lessons = 0; // Older booklets were read with the Casio parser, so what it counted is not a guide.
   }
   const entries = [...all.values()].map(({ key: _, pdf: __, ...entry }) => entry) as { brand: string; module: string; kind: string }[];
 
@@ -384,7 +369,7 @@ async function collect() {
   console.log(entries.length, 'watches in data/catalog.json');
 }
 
-const SOURCES: Record<string, () => Promise<void>> = { casio, seiko, seikomodels, citizen, citizenmodels, miyota, tmi, boat, shops, commons };
+const SOURCES: Record<string, () => Promise<void>> = { seiko, seikomodels, citizen, citizenmodels, miyota, tmi, boat, shops, commons };
 
 await mkdir(`${DIR}/text`, { recursive: true });
 await mkdir(`${DIR}/pdf`, { recursive: true });

@@ -2,7 +2,8 @@
  * Puts a booklet sheet back into reading order. A sheet carries several small
  * pages ("E-6", "E-7"…) side by side, and the raw text stream mixes them.
  */
-export interface Item { str: string; x: number; y: number; w: number }
+/** `h` is the height of the letters. */
+export interface Item { str: string; x: number; y: number; w: number; h?: number }
 export interface Sheet { width: number; items: Item[] }
 /** One small page: its lines, and the PDF page it was printed on. */
 export interface Block { page: number; order: number; lines: string[] }

@@ -17,7 +17,7 @@ export type Stage = 'finding' | 'downloading' | 'reading' | 'checking';
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 /** Raise when a parser improves, so guides it read thinly are read again. */
-const PARSER = 2;
+const PARSER = 3;
 
 /** A guide the parser found little in, now that a newer parser could do better. */
 async function weak(id: string) {
@@ -70,7 +70,7 @@ export async function readManual(ask: Ask, id: string, url: string, pdf: Uint8Ar
   const layout = blocks(raw);
   const text = layout.flatMap((b) => b.lines).join('\n');
   const { lessons, look } = brand(ask.brand);
-  const found = lessons?.(layout) ?? [];
+  const found = lessons?.(layout, raw) ?? [];
 
   say('checking');
   const pages = raw.map((_, i) => layout.filter((b) => b.page === i + 1).flatMap((b) => b.lines).join('\n'));

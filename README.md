@@ -64,9 +64,13 @@ Citizen Europe. All but 7 are linked to the movement their maker names on the
 product page. Models that share a movement share one guide.
 
 Of the 117 Miyota and Seiko TMI movements, 91 turn into lessons.
+Of the 137 Seiko manuals, 26 of the 35 newer guides turn into lessons. 977 Seiko
+models get a time or date lesson from them. Older Seiko booklets, the GPS guides
+and the one-sheet basic guide open as original pages.
 Citizen manuals are read when someone opens one; 8 of the 16 we tried gave
 lessons. Everything else opens as original pages or links to the maker's site.
-Casio is not in the list because its manuals are fetched by module number.
+Casio is not in the list: it publishes no list of modules and refuses to be
+scanned. Type a module number and that one manual is fetched when it is opened.
 
 Titan and Fossil publish no manuals we could find or open. For those, the
 visitor says what the dial shows and gets a guide for a common movement of that
@@ -77,8 +81,8 @@ type, marked as not confirmed for their model.
 1. `lib/manuals/resolve.ts` finds the PDF. Only hosts listed in
    `lib/manuals/fetch.ts` are allowed.
 1. `pdf.ts` and `layout.ts` pull out the text, page by page.
-1. `parse.ts` (Casio) or `crown.ts` (crown watches) turns it into steps. If
-   neither fits, the manual opens as its original pages.
+1. `parse.ts` (Casio), `seiko.ts` (Seiko) or `crown.ts` (other crown watches)
+   turns it into steps. If none fits, the manual opens as its original pages.
 1. `verify.ts` looks for every quote on the page it cites. A lesson that loses a
    step or a warning is dropped whole.
 1. `lib/store.ts` saves the guide in the database, or in `data/manuals` when

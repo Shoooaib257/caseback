@@ -10,7 +10,7 @@ const STEP = /^(\d{1,2})\s?([.)])\s*(\D.*)$/;
 const NOTE = /^[*•●■※(]\s*/;
 const END = /^(?:\d+\s?\/\s?\d+|These specifications|Specifications\b|Cal\.)/i;
 const WARNING = /\bdo not\b|\bnever\b|\bmay not\b|\bmalfunction|\bdamage|\botherwise\b|\bavoid\b/i;
-const DONE = /[.!:)]$/;
+export const DONE = /[.!:)]$/;
 // What may follow a finished instruction. Tables and diagram labels sit in the same place, so only plain openings count.
 const MORE = /^(?:The|It|This|When|If|Otherwise|Once|Please|Doing|In this case|Be sure|A|All|Water|\()\b.*\s.*\s|^\([A-Z]/;
 
@@ -60,7 +60,7 @@ function procedures(pages: Block[]) {
 }
 
 /** Lines from a neighbouring column or picture ended up inside this one. */
-const mixed = (text: string) => /(?<!\b[ap]\.?m|\betc|\bCal|\bNo)\.\s+[a-z]{2,}/i.test(text.replace(/\.\s+[A-Z]/g, ' '))
+export const mixed = (text: string) => /(?<!\b[ap]\.?m|\betc|\bCal|\bNo)\.\s+[a-z]{2,}/i.test(text.replace(/\.\s+[A-Z]/g, ' '))
   || text.split('(').length !== text.split(')').length || /\b\d+ (?:the|their|its)\b/.test(text);
 
 /** Keeps what the watch does next when it reads cleanly, otherwise just the instruction. */
@@ -70,12 +70,12 @@ function tidy<T extends Line>(line: T, most: number): T {
 }
 
 /** Two columns run together, or a crown pulled out without saying how far. */
-const unclear = (text: string) => /(?:^|\s)\d{1,2}\s?[.)]\s*(?:Pull|Push|Turn|Rotate|Press|Unscrew|Keep)\b/i.test(text)
+export const unclear = (text: string) => /(?:^|\s)\d{1,2}\s?[.)]\s*(?:Pull|Push|Turn|Rotate|Press|Unscrew|Keep)\b/i.test(text)
   || (/^(?:unscrew.*)?pull\b.*\bcrown\b/i.test(text) && !/\b(?:click|position \d|(?:1st|2nd|first|second) position|all the way)\b/i.test(text));
 
-const quote = (line: Line) => ({ page: line.page, quote: line.first.split(' ').slice(0, 14).join(' ') });
+export const quote = (line: Pick<Line, 'first' | 'page'>) => ({ page: line.page, quote: line.first.split(' ').slice(0, 14).join(' ') });
 
-function toStep(raw: Line): Step {
+export function toStep(raw: Pick<Line, 'text' | 'first' | 'page'>): Step {
   const act = raw.text.normalize('NFKC').split(/\.\s/)[0]!;
   const at = (pattern: RegExp) => { const i = act.search(pattern); return i < 0 ? Infinity : i; };
   // "Button A or B" is a choice, so neither is marked as the one to press.
@@ -98,7 +98,7 @@ function toStep(raw: Line): Step {
 
 const VERBS: Record<string, string> = { setting: 'Set', adjusting: 'Adjust', using: 'Use', checking: 'Check', correcting: 'Correct', receiving: 'Receive', starting: 'Start', resetting: 'Reset', switching: 'Switch', changing: 'Change' };
 
-function titled(raw: string) {
+export function titled(raw: string) {
   const text = (raw === raw.toUpperCase() ? raw.toLowerCase() : raw).replace(/^how to /i, '').replace(/\s+Video$/, '').trim();
   const thing = /^((?:time|date|day)\b.*?) setting\b(.*)$/i.exec(text);
   if (thing) return `Set the ${thing[1]!.toLowerCase()}${thing[2]}`;

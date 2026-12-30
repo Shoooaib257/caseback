@@ -1,10 +1,19 @@
 import 'server-only';
 import { covers, manualFor } from './calibres';
 import { catalog, models, type Entry } from './catalog';
+import { casioManualUrl } from './manuals/fetch';
 import { normalize } from './manuals/verify';
 import { listWatches } from './store';
 
 const SHOWN = 24;
+
+/** Casio publishes no list of its modules and refuses to be scanned, so a typed number is offered unchecked. */
+function casioModule(words: string[], others: boolean): Entry | null {
+  const [module, ...more] = words.filter((w) => /^\d{3,4}$/.test(w));
+  const rest = words.filter((w) => w !== module);
+  const url = module && !more.length && rest.every((w) => /^(casio|gshock|module)$/.test(w)) && (rest.length || !others) && casioManualUrl(module);
+  return url ? { brand: 'Casio', name: `Module ${module}`, module: module!, url, kind: 'manual', text: false, features: ['Not checked yet'] } : null;
+}
 
 /** Searches every listed manual and model. "india" finds Indian makers. */
 export async function find(query: string): Promise<{ total: number; entries: Entry[] }> {
@@ -25,6 +34,8 @@ export async function find(query: string): Promise<{ total: number; entries: Ent
       ...(guide ? { lessons: guide.lessons.length } : manual && { lessons: manual.lessons }),
     };
   };
-  const found = [...manuals, ...named.slice(0, SHOWN).map(asEntry)];
-  return { total: manuals.length + named.length, entries: found.slice(0, SHOWN) };
+  const typed = casioModule(words, manuals.length + named.length > 0);
+  const casio = typed && !guides.some((w) => normalize(w.brand) === 'casio' && w.module === typed.module) ? [typed] : [];
+  const found = [...casio, ...manuals, ...named.slice(0, SHOWN).map(asEntry)];
+  return { total: casio.length + manuals.length + named.length, entries: found.slice(0, SHOWN) };
 }
