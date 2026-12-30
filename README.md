@@ -21,6 +21,23 @@ the back of the watch. Everything else works with no key.
 Photo recognition has tests with faked replies, but nobody has run it against
 the live service yet.
 
+## Keep guides in a database
+
+This is optional. Without it, guides are saved as files in `data/manuals`.
+
+1. Create a project at [Neon](https://console.neon.tech) and leave its Data API
+   off.
+1. Copy the pooled connection string into `.env.local` as `DATABASE_URL`.
+1. Create the table and copy in the guides from `data/manuals`:
+
+```bash
+npx tsx --env-file=.env.local --conditions=react-server scripts/db-setup.ts
+```
+
+Running it again is safe: it never replaces a guide that is already stored. With
+`DATABASE_URL` set, the app no longer reads or writes `data/manuals`, and PDFs go
+to the system's temporary folder.
+
 ## What is in it
 
 - **Identify:** upload a photo, describe the watch, or pick its type.
@@ -64,7 +81,8 @@ type, marked as not confirmed for their model.
    neither fits, the manual opens as its original pages.
 1. `verify.ts` looks for every quote on the page it cites. A lesson that loses a
    step or a warning is dropped whole.
-1. `lib/store.ts` saves the guide in `data/manuals`.
+1. `lib/store.ts` saves the guide in the database, or in `data/manuals` when
+   there is none.
 
 Some PDFs lose digits when their text is extracted, so "30-day month" comes out
 as "0-day month". The parsers reject any step with a missing character.
@@ -87,7 +105,8 @@ To check whether makers have changed or removed a manual we already read:
 npx tsx --conditions=react-server scripts/check-manuals.ts
 ```
 
-It marks the guide and never rewrites it.
+It marks the guide and never rewrites it. Add `--env-file=.env.local` after `tsx`
+to check the guides in the database.
 
 ## Add a brand
 
@@ -112,12 +131,13 @@ a photo of the movement.
 | `lib/manuals` | Finding, reading and checking manuals |
 | `lib/ticks` | Watch doctor |
 | `data` | Catalogue, saved guides and hand-written watches |
+| `db` | Database table |
 | `.cache` | Downloaded PDFs, safe to delete |
 
 ## Before launch
 
-- Saved guides are files on disk, so a host without permanent storage needs
-  another `ManualStore`.
+- Set `DATABASE_URL` on any host without permanent storage, or saved guides are
+  lost.
 - `/api/source/[id]` serves makers' whole PDFs. Seiko's and Citizen's terms ask
   for permission before reuse.
 - The F-91W copies Casio's face and logo. The model's licence does not cover
