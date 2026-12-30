@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest';
 vi.mock('server-only', () => ({}));
-const { covers } = await import('../lib/catalog');
+const { covers } = await import('../lib/calibres');
 
 it('matches one calibre against the way Citizen groups them', () => {
   expect(covers('B020/B030', 'b030')).toBe(true);

@@ -1,6 +1,7 @@
 import 'server-only';
 import type { Candidate } from '@/app/api/identify/route';
-import { catalog, covers } from './catalog';
+import { covers } from './calibres';
+import { catalog, modelNamed } from './catalog';
 import { confidence } from './confidence';
 import { normalize } from './manuals/verify';
 import { searchWatches, summarize } from './search';
@@ -21,6 +22,10 @@ export async function matchTyped(description: string): Promise<Candidate[]> {
   if (exact.length) return exact;
 
   const numbers = words.filter((w) => /\d/.test(w) && w.length >= 3);
+  for (const ref of numbers.filter((n) => n.length >= 5)) {
+    const m = await modelNamed(ref);
+    if (m?.calibre) return [{ brand: m.brand, model: m.model, module: m.calibre, id: null, level: 'exact', evidence: [`${m.brand} says this model uses calibre ${m.calibre}`] }];
+  }
   const entries = (await catalog()).filter((e) => e.kind === 'manual' && numbers.some((n) => normalize(e.module) === normalize(n) || covers(e.module, n)));
   const said = normalize(description);
   const named = entries.filter((e) => said.includes(normalize(e.brand)));

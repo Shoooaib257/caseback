@@ -4,7 +4,7 @@ import { resolveManual } from '@/lib/manuals/resolve';
 
 export const maxDuration = 300;
 
-const Body = z.object({ brand: z.string().min(1).max(60), model: z.string().min(1).max(100), module: z.string().max(40).nullable() });
+const Body = z.object({ brand: z.string().min(1).max(60), model: z.string().min(1).max(100), module: z.string().max(120).nullable() });
 
 /** Streams one JSON object per line as each real stage starts. */
 export async function POST(request: Request) {

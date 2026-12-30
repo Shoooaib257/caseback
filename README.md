@@ -32,15 +32,19 @@ the live service yet.
 ![A lesson with the C button highlighted](docs/lesson.jpg)
 
 Four watches were written by hand: the Casio F-91W, DW-5600E and GA-2100, and
-the Seiko 4R36. The catalogue lists 652 more entries.
+the Seiko 4R36. The catalogue lists 698 more entries.
 
 | Maker | Entries |
 | --- | --- |
-| Citizen | 238 |
+| Citizen | 249 |
 | Timex | 195 |
-| Seiko | 102 |
+| Seiko | 137 |
 | Miyota | 84 |
 | Seiko TMI | 33 |
+
+People can also search 1,855 model numbers: 1,521 from Seiko and 334 from
+Citizen Europe. All but 7 are linked to the movement their maker names on the
+product page. Models that share a movement share one guide.
 
 Of the 117 Miyota and Seiko TMI movements, 91 turn into lessons.
 Citizen manuals are read when someone opens one; 8 of the 16 we tried gave
@@ -73,6 +77,8 @@ as "0-day month". The parsers reject any step with a missing character.
 | `npm run typecheck` | Checks types |
 | `npm run build` | Makes a production build |
 | `npx tsx scripts/catalog.ts citizen` | Refreshes one maker's list |
+| `npx tsx scripts/catalog.ts seikomodels` | Adds new Seiko models and manuals |
+| `npx tsx scripts/catalog.ts citizenmodels` | Adds new Citizen Europe models |
 | `npx tsx scripts/catalog.ts collect` | Rebuilds the list from saved files |
 
 To check whether makers have changed or removed a manual we already read:
@@ -112,8 +118,8 @@ a photo of the movement.
 
 - Saved guides are files on disk, so a host without permanent storage needs
   another `ManualStore`.
-- `/api/source/[id]` serves makers' whole PDFs. Citizen's terms ask for
-  permission before reuse.
+- `/api/source/[id]` serves makers' whole PDFs. Seiko's and Citizen's terms ask
+  for permission before reuse.
 - The F-91W copies Casio's face and logo. The model's licence does not cover
   the trademark. The footer says Caseback is not affiliated with Casio, which is
   not legal clearance.

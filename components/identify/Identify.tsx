@@ -61,7 +61,7 @@ export function Identify({ mode: initial, text }: { mode: 'photo' | 'describe' |
     setBusy('');
   }
 
-  async function open(id: string, like = '') {
+  async function open(id: string, like: string, model: string) {
     // Keep the owner's photo so the manual can put buttons on it.
     const front = mode === 'photo' ? photos.front : undefined;
     if (front && result?.buttons.length) {
@@ -69,11 +69,11 @@ export function Identify({ mode: initial, text }: { mode: 'photo' | 'describe' |
     }
     setDive(true);
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    setTimeout(() => router.push(`/watch/${id}${like && `?for=${encodeURIComponent(like)}`}`), calm ? 0 : 700);
+    setTimeout(() => router.push(`/watch/${id}?${new URLSearchParams(like ? { for: like } : { model })}`), calm ? 0 : 700);
   }
 
   async function confirm(c: Pick<Candidate, 'brand' | 'model' | 'module' | 'id'>, like = '') {
-    if (c.id) return open(c.id, like);
+    if (c.id) return open(c.id, like, c.model);
     setError(''); setBusy(STAGE.finding);
     try {
       const res = await fetch('/api/manual', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ brand: c.brand, model: c.model, module: c.module }) });
@@ -87,7 +87,7 @@ export function Identify({ mode: initial, text }: { mode: 'photo' | 'describe' |
           const msg = JSON.parse(line);
           if (msg.error) throw new Error(msg.error);
           if (msg.stage) setBusy(STAGE[msg.stage as keyof typeof STAGE]);
-          if (msg.id) { setBusy(''); return open(msg.id, like); }
+          if (msg.id) { setBusy(''); return open(msg.id, like, c.model); }
         }
       }
       throw new Error('The connection dropped. Try again.');

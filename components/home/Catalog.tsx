@@ -26,10 +26,10 @@ export function CatalogResults({ query }: { query: string }) {
   async function open(e: Entry) {
     setBusy(e.url); setError('');
     try {
-      const res = await fetch('/api/manual', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ brand: e.brand, model: e.name, module: e.module.slice(0, 40) || null }) });
+      const res = await fetch('/api/manual', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ brand: e.brand, model: e.name, module: e.module || null }) });
       const last = JSON.parse((await res.text()).trim().split('\n').at(-1)!) as { id?: string; error?: string };
       if (!last.id) throw new Error(last.error ?? 'That did not work.');
-      router.push(`/watch/${last.id}`);
+      router.push(`/watch/${last.id}?model=${encodeURIComponent(e.name)}`);
     } catch (failure) { setError((failure as Error).message); setBusy(''); }
   }
 

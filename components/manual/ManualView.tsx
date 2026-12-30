@@ -16,9 +16,10 @@ import { PageFan } from '../motion/PageFan';
 import { Cite } from './Cited';
 import { ManualPage } from './ManualPage';
 import { Troubleshoot } from './Troubleshoot';
+import type { Model } from '@/lib/catalog';
 import { TypeNote } from './TypeNote';
 
-export function ManualView({ watch, others, like }: { watch: Watch; others: Tile[]; like: string }) {
+export function ManualView({ watch, others, like, model }: { watch: Watch; others: Tile[]; like: string; model?: Model }) {
   const [flipped, setFlipped] = useState(false);
   const [flat, setFlat] = useState(false);
   const noModel = useCallback(() => setFlat(true), []);
@@ -117,6 +118,7 @@ export function ManualView({ watch, others, like }: { watch: Watch; others: Tile
             <a className="underline underline-offset-4" href={watch.source.url} target="_blank" rel="noreferrer">{watch.source.title}</a>
             <span className="text-muted">{watch.source.textChecked ? ' · every instruction checked against this text' : watch.unplaced ? ' · scanned, not searchable' : ' · read from page images, not text-checked'}</span>
           </p>
+          {model && <p className="mt-2 text-sm">Your {model.model} uses calibre {model.calibre}, says <a className="underline" href={model.url} target="_blank" rel="noreferrer">{model.brand}</a>. This guide covers that movement.</p>}
           {like && <TypeNote brand={like} />}
           {watch.source.link === 'dead' && <p className="mt-2 text-sm">The maker’s link no longer works. This guide was read from it while it did.</p>}
           {watch.source.link === 'changed' && <p className="mt-2 text-sm">The maker has changed this manual since the guide was read. Check a step against the original before relying on it.</p>}

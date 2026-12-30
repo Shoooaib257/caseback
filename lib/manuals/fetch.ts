@@ -2,7 +2,7 @@ import 'server-only';
 
 /** Makers whose documents we are willing to download. Subdomains included. */
 export const MAKERS = [
-  'casio.com', 'seikowatches.com', 'citizenwatch.com', 'citizenwatch-global.com', 'citizen.jp', 'timex.com',
+  'casio.com', 'seikowatches.com', 'citizenwatch.com', 'citizenwatch-global.com', 'citizenwatch.eu', 'citizen.jp', 'timex.com',
   'orient-watch.com', 'garmin.com', 'fossil.com', 'tissotwatches.com', 'hamiltonwatch.com', 'suunto.com',
   'polar.com', 'amazfit.com', 'swatch.com', 'bulova.com', 'miyotamovement.com', 'timemodule.com', 'apple.com', 'samsung.com', 'boat-lifestyle.com',
 ];

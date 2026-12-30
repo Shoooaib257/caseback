@@ -3,7 +3,8 @@ import { explain, UserError } from '../ai';
 import type { Watch } from '../schema';
 import { getWatch, listWatches, manuals, sha256, type Saved } from '../store';
 import { movementIn } from '../families';
-import { catalog, covers } from '../catalog';
+import { covers, manualFor } from '../calibres';
+import { catalog, modelNamed } from '../catalog';
 import { blocks } from './layout';
 import { casioManualUrl, fetchPdf } from './fetch';
 import { brand } from './brands';
@@ -28,17 +29,21 @@ const running = new Map<string, Promise<string>>();
 
 /** A manual we already have, matched on module number or exact model name. */
 export async function known({ brand: maker, model, module }: Ask) {
-  return (await listWatches()).find((w) => normalize(w.brand) === normalize(maker) && (
-    (module && normalize(w.module) === normalize(module)) || [w.model, ...w.alsoCalled].some((n) => normalize(n) === normalize(model))
-  ));
+  const ours = (await listWatches()).filter((w) => normalize(w.brand) === normalize(maker));
+  return ours.find((w) => (module && normalize(w.module) === normalize(module)) || [w.model, ...w.alsoCalled].some((n) => normalize(n) === normalize(model)))
+    ?? ours.find((w) => module && covers(w.module, module));
+}
+
+/** Every model with the same movement shares one guide, so a guide is named after the manual, not the model asked for. */
+async function byManual(ask: Ask): Promise<Ask> {
+  const entry = ask.module && manualFor(await catalog(), ask.brand, ask.module);
+  return entry ? { brand: entry.brand, model: entry.name, module: entry.module } : ask;
 }
 
 /** The official PDF for this watch: from the catalogue, or Casio's filing by module number. */
 async function manualUrl({ brand, module }: Ask) {
   if (!module) return null;
-  const ours = (await catalog()).filter((e) => e.kind === 'manual' && normalize(e.brand) === normalize(brand));
-  const listed = ours.find((e) => normalize(e.module) === normalize(module)) ?? ours.find((e) => covers(e.module, module));
-  return listed?.url ?? (normalize(brand) === 'casio' ? casioManualUrl(module) : null);
+  return manualFor(await catalog(), brand, module)?.url ?? (normalize(brand) === 'casio' ? casioManualUrl(module) : null);
 }
 
 async function build(ask: Ask, id: string, say: (s: Stage) => void): Promise<string> {
@@ -83,9 +88,11 @@ export async function readManual(ask: Ask, id: string, url: string, pdf: Uint8Ar
 }
 
 export async function resolveManual(asked: Ask, say: (s: Stage) => void): Promise<string> {
-  const ask = movementIn(asked.brand, asked.model) ?? asked;
-  const have = await known(ask);
+  const exact = movementIn(asked.brand, asked.model)
+    ?? { ...asked, module: asked.module || ((await modelNamed(asked.model, asked.brand))?.calibre ?? null) };
+  const have = await known(exact);
   if (have && !(await weak(have.id))) return have.id;
+  const ask = await byManual(exact);
   const id = have?.id ?? slug(`${ask.brand} ${ask.module || ask.model}`).slice(0, 80);
   if (!id) throw new UserError('Tell us the brand and model first.', 'bad-input', 400);
   if (!have && await getWatch(id) && !(await weak(id))) return id;

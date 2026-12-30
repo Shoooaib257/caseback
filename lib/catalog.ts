@@ -2,6 +2,7 @@
 import 'server-only';
 import { readFile } from 'node:fs/promises';
 import { z } from 'zod';
+import { normalize } from './manuals/verify';
 
 export const Entry = z.object({
   brand: z.string(), name: z.string(), module: z.string(),
@@ -18,23 +19,23 @@ export const Entry = z.object({
 });
 export type Entry = z.infer<typeof Entry>;
 
-/** Citizen lists one manual for many calibres: "B020/B030", "B110～B119", "051x (excluding 0510)". */
-export function covers(listed: string, asked: string) {
-  const id = asked.trim().toUpperCase();
-  if (!/^[A-Z0-9]{3,5}$/.test(id)) return false;
-  const [main = '', without = ''] = listed.toUpperCase().split(/[(（]/);
-  if (without.includes(id)) return false;
-  return main.split(/[/,、]/).map((part) => part.trim()).some((part) => {
-    const [from = '', to] = part.split(/\s*[～~]\s*/);
-    if (to) return id.length === from.length && id.length === to.length && id >= from && id <= to;
-    return part.length === id.length && [...part].every((c, i) => c === id[i] || (c === 'X' && /\d/.test(id[i]!)));
-  });
+/** One model, and the movement its maker says is inside. No calibre means the maker does not say. */
+export const Model = z.object({ brand: z.string(), model: z.string(), calibre: z.string().optional(), url: z.string().url() });
+export type Model = z.infer<typeof Model>;
+
+function list<T>(file: string, schema: z.ZodType<T>) {
+  let cached: T[] | null = null;
+  return async (): Promise<T[]> => {
+    if (cached) return cached;
+    try { cached = z.array(schema).parse(JSON.parse(await readFile(file, 'utf8'))); } catch { return []; }
+    return cached;
+  };
 }
+export const catalog = list('data/catalog.json', Entry);
+export const models = list('data/models.json', Model);
 
-let cached: Entry[] | null = null;
-
-export async function catalog(): Promise<Entry[]> {
-  if (cached) return cached;
-  try { cached = z.array(Entry).parse(JSON.parse(await readFile('data/catalog.json', 'utf8'))); } catch { return []; }
-  return cached;
+/** The model with this reference. Seiko's last letter and digit only say which country it was made for. */
+export async function modelNamed(ref: string, brand?: string) {
+  const plain = (s: string) => normalize(s).replace(/^([a-z]{2,5}\d{2,4})[a-z]\d$/, '$1');
+  return (await models()).find((m) => (!brand || normalize(m.brand) === normalize(brand)) && plain(m.model) === plain(ref));
 }
