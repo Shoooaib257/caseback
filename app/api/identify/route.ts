@@ -2,8 +2,7 @@ import { z } from 'zod';
 import { explain, identify } from '@/lib/ai';
 import { confidence, type Level } from '@/lib/confidence';
 import { known } from '@/lib/manuals/resolve';
-import { searchWatches, summarize } from '@/lib/search';
-import { listWatches } from '@/lib/store';
+import { matchTyped } from '@/lib/match';
 
 export const maxDuration = 120;
 
@@ -45,24 +44,10 @@ export async function POST(request: Request) {
     } satisfies IdentifyResult);
   } catch (error) {
     const e = explain(error);
-    // Without a key, a description can still be matched against the manuals already loaded.
-    if (e.code === 'no-key' && !images.length) {
-      const watches = (await listWatches()).map(summarize);
-      const tokens = description.split(/[\s,.]+/).filter((t) => t.length > 1);
-      const hits = watches.map((w) => ({ w, score: tokens.filter((t) => searchWatches([w], t).length).length }))
-        .filter((h) => h.score > 0).sort((a, b) => b.score - a.score).slice(0, 3);
-      if (hits.length) {
-        const matches: Candidate[] = hits.map(({ w }) => ({
-            brand: w.brand, model: w.model, module: w.module, id: w.id,
-            level: confidence({ model: w.alsoCalled.find((a) => confidence({ model: a, module: null, match: 'weak' }, description) === 'exact') ?? w.model, module: w.module, match: 'weak' }, description),
-            evidence: ['Matched your words against the manuals already loaded'],
-          }));
-        const exact = matches.filter((m) => m.level === 'exact');
-        return Response.json({
-          candidates: exact.length ? exact : matches,
-          problem: null, question: null, wantPhoto: null, buttons: [], local: true,
-        } satisfies IdentifyResult);
-      }
+    // With AI off or worn out, typed words can still find a manual.
+    if (e.code === 'no-key' || e.code === 'busy') {
+      const candidates = await matchTyped(description);
+      if (candidates.length) return Response.json({ candidates, problem: null, question: null, wantPhoto: null, buttons: [], local: true } satisfies IdentifyResult);
     }
     return Response.json({ error: e.message, code: e.code }, { status: e.status });
   }

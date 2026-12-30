@@ -1,0 +1,297 @@
+{
+ "version": 1,
+ "watch": {
+  "id": "citizen-b740-b745",
+  "brand": "Citizen",
+  "model": "Calibre B740/B745",
+  "module": "B740/B745",
+  "alsoCalled": [],
+  "kind": "From the official manual",
+  "intro": "4 procedures, read from the maker's own manual.",
+  "caveat": "Check that the back of your watch shows B740/B745.",
+  "face": "analog",
+  "shape": "round",
+  "features": [],
+  "unplaced": true,
+  "source": {
+   "title": "Citizen official manual",
+   "url": "https://www.citizenwatch-global.com/support/pdf-guide/b74x/e.pdf",
+   "textChecked": true
+  },
+  "buttons": [
+   {
+    "id": "A",
+    "label": "A",
+    "name": "Button A",
+    "side": "left",
+    "at": 0.5,
+    "summary": "Used in 2 of the procedures below.",
+    "uses": [
+     {
+      "when": "Set the time",
+      "does": "Press and hold the lower right button A to change the mode to the time mode. The mode hand points to “DV”.",
+      "cite": {
+       "page": 1,
+       "quote": "Press and hold the lower right button A to change the mode to"
+      }
+     },
+     {
+      "when": "Use the dive mode",
+      "does": "Press and hold the lower right button A to change the mode to the time mode. The mode hand points to “DV”.",
+      "cite": {
+       "page": 2,
+       "quote": "Press and hold the lower right button A to change the mode to"
+      }
+     }
+    ]
+   },
+   {
+    "id": "B",
+    "label": "B",
+    "name": "Button B",
+    "side": "left",
+    "at": 0.5,
+    "summary": "Used in 1 of the procedures below.",
+    "uses": [
+     {
+      "when": "Use the memorized maximum depth",
+      "does": "Press and release the upper right button B in the time mode or the dive mode (standby status). The function hand indicates the memorized maximum depth.",
+      "cite": {
+       "page": 2,
+       "quote": "Press and release the upper right button B in the time mode or"
+      }
+     }
+    ]
+   },
+   {
+    "id": "crown",
+    "label": "Crown",
+    "name": "Crown",
+    "side": "left",
+    "at": 0.5,
+    "summary": "Used in 2 of the procedures below.",
+    "uses": [
+     {
+      "when": "Set the time",
+      "does": "Pull the crown out to position 2 when the second hand points 0 second. The function hand points the 0 second position.",
+      "cite": {
+       "page": 1,
+       "quote": "Pull the crown out to position 2 when the"
+      }
+     },
+     {
+      "when": "Set the date indication",
+      "does": "Pull the crown out to position 1.",
+      "cite": {
+       "page": 1,
+       "quote": "Pull the crown out to position 1."
+      }
+     }
+    ]
+   }
+  ],
+  "lessons": [
+   {
+    "id": "set-the-time",
+    "title": "Set the time",
+    "group": "Time",
+    "steps": [
+     {
+      "text": "Press and hold the lower right button A to change the mode to the time mode. The mode hand points to “DV”.",
+      "button": "A",
+      "press": "hold",
+      "times": 1,
+      "screen": null,
+      "cite": {
+       "page": 1,
+       "quote": "Press and hold the lower right button A to change the mode to"
+      }
+     },
+     {
+      "text": "Pull the crown out to position 2 when the second hand points 0 second. The function hand points the 0 second position.",
+      "button": "crown",
+      "press": "pull",
+      "times": 2,
+      "screen": null,
+      "cite": {
+       "page": 1,
+       "quote": "Pull the crown out to position 2 when the"
+      }
+     },
+     {
+      "text": "Rotate the crown to set the time.",
+      "button": "crown",
+      "press": "turn",
+      "times": 1,
+      "screen": null,
+      "cite": {
+       "page": 1,
+       "quote": "Rotate the crown to set the time."
+      }
+     },
+     {
+      "text": "Push the crown in to position 0 in accordance with a reliable time source to finish the procedure. The second hand starts moving.",
+      "button": "crown",
+      "press": "push",
+      "times": 1,
+      "screen": null,
+      "cite": {
+       "page": 1,
+       "quote": "Push the crown in to position 0 in accordance with a reliable"
+      }
+     }
+    ]
+   },
+   {
+    "id": "set-the-date-indication",
+    "title": "Set the date indication",
+    "group": "Time",
+    "steps": [
+     {
+      "text": "Pull the crown out to position 1.",
+      "button": "crown",
+      "press": "pull",
+      "times": 1,
+      "screen": null,
+      "cite": {
+       "page": 1,
+       "quote": "Pull the crown out to position 1."
+      }
+     },
+     {
+      "text": "Rotate the crown to adjust the date indication.",
+      "button": "crown",
+      "press": "turn",
+      "times": 1,
+      "screen": null,
+      "cite": {
+       "page": 1,
+       "quote": "Rotate the crown to adjust the date indication."
+      }
+     },
+     {
+      "text": "Push the crown in to position 0 to finish the procedure.",
+      "button": "crown",
+      "press": "push",
+      "times": 1,
+      "screen": null,
+      "cite": {
+       "page": 1,
+       "quote": "Push the crown in to position 0 to finish the procedure."
+      }
+     }
+    ],
+    "cautions": [
+     {
+      "text": "Do not adjust the date indication while the watch shows 9:00 PM ‒ 1:00 AM. Otherwise, the date indication may change incorrectly thereafter.",
+      "cite": {
+       "page": 1,
+       "quote": "Do not adjust the date indication while the watch shows 9:00 PM ‒ 1:00"
+      }
+     }
+    ]
+   },
+   {
+    "id": "use-the-dive-mode",
+    "title": "Use the dive mode",
+    "group": "Other",
+    "steps": [
+     {
+      "text": "Press and hold the lower right button A to change the mode to the time mode. The mode hand points to “DV”.",
+      "button": "A",
+      "press": "hold",
+      "times": 1,
+      "screen": null,
+      "cite": {
+       "page": 2,
+       "quote": "Press and hold the lower right button A to change the mode to"
+      }
+     },
+     {
+      "text": "Get the water sensor wet. The watch changes into the dive mode and the function hand moves to the 0 m position (at standby status).",
+      "button": null,
+      "press": "none",
+      "times": 1,
+      "screen": null,
+      "cite": {
+       "page": 2,
+       "quote": "Get the water sensor wet."
+      }
+     },
+     {
+      "text": "Dive into 1 m or more depth. The function hand indicates current depth.",
+      "button": null,
+      "press": "none",
+      "times": 1,
+      "screen": null,
+      "cite": {
+       "page": 2,
+       "quote": "Dive into 1 m or more depth."
+      }
+     },
+     {
+      "text": "Finish the dive mode. The watch returns to the time mode automatically when it is left in the depth less than 1 m for about 10 minutes.",
+      "button": null,
+      "press": "none",
+      "times": 1,
+      "screen": null,
+      "cite": {
+       "page": 2,
+       "quote": "Finish the dive mode."
+      }
+     }
+    ],
+    "cautions": [
+     {
+      "text": "The function hand points to the “O” mark at 52 second position if you do not dive into the depth of 1 m or more and the standby status continues about 1 hour or more. In this case, cleanse the water sensor and dry it thoroughly. Water detection is canceled and the watch returns to normal.",
+      "cite": {
+       "page": 2,
+       "quote": "The function hand points to the “O” mark at 52 second position if you"
+      }
+     }
+    ]
+   },
+   {
+    "id": "use-the-memorized-maximum-depth",
+    "title": "Use the memorized maximum depth",
+    "group": "Other",
+    "steps": [
+     {
+      "text": "Press and release the upper right button B in the time mode or the dive mode (standby status). The function hand indicates the memorized maximum depth.",
+      "button": "B",
+      "press": "tap",
+      "times": 1,
+      "screen": null,
+      "cite": {
+       "page": 2,
+       "quote": "Press and release the upper right button B in the time mode or"
+      }
+     },
+     {
+      "text": "Press and release the upper right button B to finish the indication. The indication is automatically finished in about 30 seconds without pressing the button.",
+      "button": "B",
+      "press": "tap",
+      "times": 1,
+      "screen": null,
+      "cite": {
+       "page": 2,
+       "quote": "Press and release the upper right button B to finish the"
+      }
+     }
+    ]
+   }
+  ],
+  "symbols": [],
+  "modes": [],
+  "special": [],
+  "battery": [],
+  "water": [],
+  "troubleshooting": []
+ },
+ "readBy": "parser",
+ "parser": 2,
+ "sha256": "c56bb6b15b4bbf9a6d1c8e616575d7b39cc510c44b32463b988aa123b11cb420",
+ "readAt": "2026-12-30T10:16:53.466Z",
+ "checkedAt": "2026-12-30T10:16:53.466Z",
+ "link": "ok"
+}

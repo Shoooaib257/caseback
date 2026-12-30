@@ -1,0 +1,41 @@
+{
+ "version": 1,
+ "watch": {
+  "id": "seiko-8x42",
+  "brand": "Seiko",
+  "model": "Calibre 8X42",
+  "module": "8X42",
+  "alsoCalled": [],
+  "kind": "From the official manual",
+  "intro": "This manual opens as its original pages.",
+  "caveat": "Check that the back of your watch shows 8X42.",
+  "face": "digital",
+  "shape": "square",
+  "features": [
+   "Solar",
+   "World time",
+   "Barometer",
+   "Light"
+  ],
+  "unplaced": true,
+  "source": {
+   "title": "Seiko official manual",
+   "url": "https://www.seikowatches.com/us-en/-/media/Files/Common/Seiko/instructions/English/8/8X42/8X42.pdf",
+   "textChecked": true
+  },
+  "buttons": [],
+  "lessons": [],
+  "symbols": [],
+  "modes": [],
+  "special": [],
+  "battery": [],
+  "water": [],
+  "troubleshooting": []
+ },
+ "readBy": "parser",
+ "parser": 1,
+ "sha256": "732160c459795d0aff65b86df62082db7689c757402189382685b71274c493a6",
+ "readAt": "2026-12-25T08:22:12.478Z",
+ "checkedAt": "2026-12-30T10:12:12.736Z",
+ "link": "ok"
+}

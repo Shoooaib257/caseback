@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import * as THREE from 'three';
 import type { Button, Screen } from '@/lib/schema';
-import { buildStudio, buildWatch, type Look, type Model } from './model';
+import { buildStudio, buildWatch, dispose, setTarget, type Look, type Model } from './model';
 import { usePress, type DiagramProps } from './WatchDiagram';
 
 export interface Watch3DProps extends DiagramProps {
@@ -35,17 +35,21 @@ export default function Watch3D({ watch, screen, target, selected, onPress, crow
   fail.current = onFail;
 
   useEffect(() => {
+    let gone = false, stop: (() => void) | undefined;
+    buildWatch(watch)
+      .then((model) => { if (gone) dispose(model); else stop = start(model); })
+      .catch(() => { if (!gone) fail.current?.(); });
+    return () => { gone = true; stop?.(); };
+
+    function start(model: Model) {
     const el = box.current!;
-    let studio: ReturnType<typeof buildStudio>;
-    let model: Model;
-    try { studio = buildStudio(surface.current!); } catch { fail.current?.(); return; }
-    model = buildWatch(watch);
+    const studio = buildStudio(surface.current!);
     studio.scene.add(model.group);
     const { renderer, scene, camera } = studio;
 
     let dirty = true, visible = true, frame = 0, shown = '', marked = '', slow = 0, drawn = 0;
     const lit = () => document.documentElement.classList.contains('lit');
-    const mood = () => { studio.mood(lit()); shown = marked = ''; dirty = true; };
+    const mood = () => { studio.mood(lit(), !model.setLit); model.setLit?.(lit()); shown = marked = ''; dirty = true; };
     mood();
 
     const resize = new ResizeObserver(() => {
@@ -56,6 +60,8 @@ export default function Watch3D({ watch, screen, target, selected, onPress, crow
     resize.observe(el);
     const watching = new IntersectionObserver(([e]) => { visible = !!e?.isIntersecting; if (visible && !frame) loop(); });
     watching.observe(el);
+    // The browser may take the graphics card away; the flat drawing still works.
+    surface.current!.addEventListener('webglcontextlost', () => { if (!gone) fail.current?.(); });
     const theme = new MutationObserver(mood);
     theme.observe(document.documentElement, { attributeFilter: ['class'] });
     void document.fonts?.ready.then(() => { shown = ''; });
@@ -77,6 +83,7 @@ export default function Watch3D({ watch, screen, target, selected, onPress, crow
       const dy = goalY - angle.y, dx = goalX - angle.x;
       if (Math.abs(dy) + Math.abs(dx) > 0.0005) { angle.y += dy * 0.11; angle.x += dx * 0.11; dirty = true; }
       model.group.rotation.set(angle.x, angle.y, 0);
+      model.setTurn?.(angle.y);
 
       const s = now.screen ?? clock(wall);
       const on = s.blink === 'none' || wall.getMilliseconds() < 500;
@@ -87,7 +94,7 @@ export default function Watch3D({ watch, screen, target, selected, onPress, crow
       if (watch.face !== 'digital') { model.setHands(stopped ?? wall); if (wall.getMilliseconds() < 40 || !drawn) dirty = true; }
 
       const hot = now.target ?? now.selected ?? '';
-      if (hot !== marked) { marked = hot; model.setTarget(hot || null); dirty = true; }
+      if (hot !== marked) { marked = hot; setTarget(model, hot || null); dirty = true; }
       for (const [id, pin] of model.pins) {
         const since = performance.now() - (pushed.current.get(id) ?? -1e9);
         const inward = since < 160 ? 0.13 : 0;
@@ -121,8 +128,9 @@ export default function Watch3D({ watch, screen, target, selected, onPress, crow
     return () => {
       cancelAnimationFrame(frame); visible = false;
       resize.disconnect(); watching.disconnect(); theme.disconnect();
-      model.dispose(); studio.dispose();
+      dispose(model); studio.dispose();
     };
+    }
     // The model is rebuilt only for another watch; everything else is read from `live`.
   }, [watch, turn]);
 

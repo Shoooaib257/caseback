@@ -1,0 +1,662 @@
+{
+ "version": 1,
+ "watch": {
+  "id": "casio-3107",
+  "brand": "Casio",
+  "model": "Module 3107",
+  "module": "3107",
+  "alsoCalled": [],
+  "kind": "From the official manual",
+  "intro": "12 procedures, read from the maker's own manual.",
+  "caveat": "Check that the back of your watch shows 3107.",
+  "face": "digital",
+  "shape": "square",
+  "features": [
+   "Solar",
+   "Radio time",
+   "World time",
+   "Stopwatch",
+   "Countdown timer",
+   "Daily alarm",
+   "Light"
+  ],
+  "unplaced": true,
+  "source": {
+   "title": "Casio official manual",
+   "url": "https://www.casio.com/content/dam/casio/global/support/manuals/watches/pdf/31/3107/qw3107_EN.pdf",
+   "textChecked": true
+  },
+  "buttons": [
+   {
+    "id": "A",
+    "label": "A",
+    "name": "Button A",
+    "side": "left",
+    "at": 0.5,
+    "summary": "Used in 11 of the procedures below.",
+    "uses": [
+     {
+      "when": "Specify your Home City",
+      "does": "In the Timekeeping Mode, hold down A the city code starts to flash. This is the setting screen.",
+      "cite": {
+       "page": 1,
+       "quote": "In the Timekeeping Mode, hold down A the city code"
+      }
+     },
+     {
+      "when": "Turn auto receive on and off",
+      "does": "Hold down A for about two seconds until RCV l l l appears on the display.",
+      "cite": {
+       "page": 2,
+       "quote": "Hold down A for about two seconds until RCV"
+      }
+     },
+     {
+      "when": "Toggle a city code time between Standard Time and Daylight Saving Time",
+      "does": "Hold down A to toggle Daylight Saving Time (DST indicator displayed) and Standard Time (DST indicator not displayed).",
+      "cite": {
+       "page": 3,
+       "quote": "Hold down A to toggle Daylight Saving Time (DST"
+      }
+     },
+     {
+      "when": "Use Auto-Start",
+      "does": "While the stopwatch screen is showing all zeros in the Stopwatch Mode, press A.",
+      "cite": {
+       "page": 3,
+       "quote": "While the stopwatch screen is showing all zeros in the"
+      }
+     }
+    ]
+   },
+   {
+    "id": "B",
+    "label": "B",
+    "name": "Button B",
+    "side": "left",
+    "at": 0.5,
+    "summary": "Used in 1 of the procedures below.",
+    "uses": [
+     {
+      "when": "Set the time and date manually",
+      "does": "When the setting you want to change is flashing, use B and/or D to change it as described below. Screen:",
+      "cite": {
+       "page": 5,
+       "quote": "When the setting you want to change is flashing, use B and/or D to"
+      }
+     }
+    ]
+   },
+   {
+    "id": "C",
+    "label": "C",
+    "name": "Button C",
+    "side": "left",
+    "at": 0.5,
+    "summary": "Used in 3 of the procedures below.",
+    "uses": [
+     {
+      "when": "Set an alarm time",
+      "does": "Press C to move the flashing between the hour and minute settings.",
+      "cite": {
+       "page": 3,
+       "quote": "Press C to move the flashing between the hour and minute settings."
+      }
+     },
+     {
+      "when": "Set the time and date manually",
+      "does": "Press C to change the flashing contents in the sequence shown below to select other settings.",
+      "cite": {
+       "page": 5,
+       "quote": "Press C to change the flashing contents in the"
+      }
+     },
+     {
+      "when": "Change the Daylight Saving Time (summer time) setting",
+      "does": "Press C and the DST setting screen appears.",
+      "cite": {
+       "page": 5,
+       "quote": "Press C and the DST setting screen appears."
+      }
+     }
+    ]
+   },
+   {
+    "id": "D",
+    "label": "D",
+    "name": "Button D",
+    "side": "left",
+    "at": 0.5,
+    "summary": "Used in 11 of the procedures below.",
+    "uses": [
+     {
+      "when": "Specify your Home City",
+      "does": "Press D(east) and B(west) to select the city code you want to use as your Home City.",
+      "cite": {
+       "page": 1,
+       "quote": "Press D(east) and B(west) to select the city code you"
+      }
+     },
+     {
+      "when": "Perform manual receive",
+      "does": "Hold down D for about two seconds until RC! appears on the display.",
+      "cite": {
+       "page": 2,
+       "quote": "Hold down D for about two seconds until RC! appears"
+      }
+     },
+     {
+      "when": "Turn auto receive on and off",
+      "does": "In the Timekeeping Mode, press D to display the Last Signal screen.",
+      "cite": {
+       "page": 2,
+       "quote": "In the Timekeeping Mode, press D to display the Last"
+      }
+     },
+     {
+      "when": "Toggle a city code time between Standard Time and Daylight Saving Time",
+      "does": "In the World Time Mode, use D to display the city code DST indicator (time zone) whose Standard Time/Daylight Saving Time setting you want to change.",
+      "cite": {
+       "page": 3,
+       "quote": "In the World Time Mode, use D to display the city code"
+      }
+     }
+    ]
+   }
+  ],
+  "lessons": [
+   {
+    "id": "specify-your-home-city",
+    "title": "Specify your Home City",
+    "group": "Time",
+    "steps": [
+     {
+      "text": "In the Timekeeping Mode, hold down A the city code starts to flash. This is the setting screen.",
+      "button": "A",
+      "press": "hold",
+      "times": 1,
+      "screen": null,
+      "cite": {
+       "page": 1,
+       "quote": "In the Timekeeping Mode, hold down A the city code"
+      }
+     },
+     {
+      "text": "Press D(east) and B(west) to select the city code you want to use as your Home City.",
+      "button": "D",
+      "press": "tap",
+      "times": 1,
+      "screen": null,
+      "cite": {
+       "page": 1,
+       "quote": "Press D(east) and B(west) to select the city code you"
+      }
+     },
+     {
+      "text": "Press A to exit the setting screen.",
+      "button": "A",
+      "press": "tap",
+      "times": 1,
+      "screen": null,
+      "cite": {
+       "page": 1,
+       "quote": "Press A to exit the setting screen."
+      }
+     }
+    ]
+   },
+   {
+    "id": "perform-manual-receive",
+    "title": "Perform manual receive",
+    "group": "Other",
+    "steps": [
+     {
+      "text": "Enter the Timekeeping Mode.",
+      "button": null,
+      "press": "none",
+      "times": 1,
+      "screen": null,
+      "cite": {
+       "page": 2,
+       "quote": "Enter the Timekeeping Mode."
+      }
+     },
+     {
+      "text": "Place the watch on a stable surface so its 12 o’clock side is facing towards a window.",
+      "button": null,
+      "press": "none",
+      "times": 1,
+      "screen": null,
+      "cite": {
+       "page": 2,
+       "quote": "Place the watch on a stable surface so its 12 o’clock"
+      }
+     },
+     {
+      "text": "Hold down D for about two seconds until RC! appears on the display.",
+      "button": "D",
+      "press": "hold",
+      "times": 1,
+      "screen": null,
+      "cite": {
+       "page": 2,
+       "quote": "Hold down D for about two seconds until RC! appears"
+      }
+     }
+    ]
+   },
+   {
+    "id": "turn-auto-receive-on-and-off",
+    "title": "Turn auto receive on and off",
+    "group": "Other",
+    "steps": [
+     {
+      "text": "In the Timekeeping Mode, press D to display the Last Signal screen.",
+      "button": "D",
+      "press": "tap",
+      "times": 1,
+      "screen": null,
+      "cite": {
+       "page": 2,
+       "quote": "In the Timekeeping Mode, press D to display the Last"
+      }
+     },
+     {
+      "text": "Hold down A for about two seconds until RCV l l l appears on the display.",
+      "button": "A",
+      "press": "hold",
+      "times": 1,
+      "screen": null,
+      "cite": {
+       "page": 2,
+       "quote": "Hold down A for about two seconds until RCV"
+      }
+     },
+     {
+      "text": "Press D to toggle auto receive on (on) and off (OFF).",
+      "button": "D",
+      "press": "tap",
+      "times": 1,
+      "screen": null,
+      "cite": {
+       "page": 2,
+       "quote": "Press D to toggle auto receive on (on) and off (OFF)."
+      }
+     },
+     {
+      "text": "Press A to exit the setting screen.",
+      "button": "A",
+      "press": "tap",
+      "times": 1,
+      "screen": null,
+      "cite": {
+       "page": 2,
+       "quote": "Press A to exit the setting screen."
+      }
+     }
+    ]
+   },
+   {
+    "id": "toggle-a-city-code-time-between-standard-time-and-daylight-s",
+    "title": "Toggle a city code time between Standard Time and Daylight Saving Time",
+    "group": "Display",
+    "steps": [
+     {
+      "text": "In the World Time Mode, use D to display the city code DST indicator (time zone) whose Standard Time/Daylight Saving Time setting you want to change.",
+      "button": "D",
+      "press": "tap",
+      "times": 1,
+      "screen": null,
+      "cite": {
+       "page": 3,
+       "quote": "In the World Time Mode, use D to display the city code"
+      }
+     },
+     {
+      "text": "Hold down A to toggle Daylight Saving Time (DST indicator displayed) and Standard Time (DST indicator not displayed).",
+      "button": "A",
+      "press": "hold",
+      "times": 1,
+      "screen": null,
+      "cite": {
+       "page": 3,
+       "quote": "Hold down A to toggle Daylight Saving Time (DST"
+      }
+     }
+    ]
+   },
+   {
+    "id": "use-auto-start",
+    "title": "Use Auto-Start",
+    "group": "Other",
+    "steps": [
+     {
+      "text": "While the stopwatch screen is showing all zeros in the Stopwatch Mode, press A.",
+      "button": "A",
+      "press": "tap",
+      "times": 1,
+      "screen": null,
+      "cite": {
+       "page": 3,
+       "quote": "While the stopwatch screen is showing all zeros in the"
+      }
+     },
+     {
+      "text": "Press D to start the countdown.",
+      "button": "D",
+      "press": "tap",
+      "times": 1,
+      "screen": null,
+      "cite": {
+       "page": 3,
+       "quote": "Press D to start the countdown."
+      }
+     }
+    ]
+   },
+   {
+    "id": "set-the-countdown-start-time",
+    "title": "Set the countdown start time",
+    "group": "Timer",
+    "steps": [
+     {
+      "text": "While the countdown start time is on the display in the Countdown Timer Mode, hold down A until the current countdown start time starts to flash, which indicates the setting screen.",
+      "button": "A",
+      "press": "hold",
+      "times": 1,
+      "screen": null,
+      "cite": {
+       "page": 3,
+       "quote": "While the countdown start time is on the display in the Countdown Timer Mode,"
+      }
+     },
+     {
+      "text": "While a setting is flashing, use D (+) and B (–) to change it.",
+      "button": "D",
+      "press": "tap",
+      "times": 1,
+      "screen": null,
+      "cite": {
+       "page": 3,
+       "quote": "While a setting is flashing, use D (+) and B (–) to change it."
+      }
+     },
+     {
+      "text": "Press A to exit the setting screen.",
+      "button": "A",
+      "press": "tap",
+      "times": 1,
+      "screen": null,
+      "cite": {
+       "page": 3,
+       "quote": "Press A to exit the setting screen."
+      }
+     }
+    ]
+   },
+   {
+    "id": "set-an-alarm-time",
+    "title": "Set an alarm time",
+    "group": "Alarm",
+    "steps": [
+     {
+      "text": "In the Alarm Mode, use D to scroll through the alarm screens until the one whose time you want to set is displayed.",
+      "button": "D",
+      "press": "tap",
+      "times": 1,
+      "screen": null,
+      "cite": {
+       "page": 3,
+       "quote": "In the Alarm Mode, use D to scroll through the alarm"
+      }
+     },
+     {
+      "text": "After you select an alarm, hold down A until the hour setting of the alarm time starts to flash. This indicates the setting screen.",
+      "button": "A",
+      "press": "hold",
+      "times": 1,
+      "screen": null,
+      "cite": {
+       "page": 3,
+       "quote": "After you select an alarm, hold down A until the hour setting of the"
+      }
+     },
+     {
+      "text": "Press C to move the flashing between the hour and minute settings.",
+      "button": "C",
+      "press": "tap",
+      "times": 1,
+      "screen": null,
+      "cite": {
+       "page": 3,
+       "quote": "Press C to move the flashing between the hour and minute settings."
+      }
+     },
+     {
+      "text": "While a setting is flashing, use D (+) and B (–) to change it.",
+      "button": "D",
+      "press": "tap",
+      "times": 1,
+      "screen": null,
+      "cite": {
+       "page": 3,
+       "quote": "While a setting is flashing, use D (+) and B (–) to change it."
+      }
+     },
+     {
+      "text": "Press A to exit the setting screen.",
+      "button": "A",
+      "press": "tap",
+      "times": 1,
+      "screen": null,
+      "cite": {
+       "page": 3,
+       "quote": "Press A to exit the setting screen."
+      }
+     }
+    ]
+   },
+   {
+    "id": "turn-alarms-2-through-5-on-and-off",
+    "title": "Turn Alarms 2 through 5 on and off",
+    "group": "Alarm",
+    "steps": [
+     {
+      "text": "In the Alarm Mode, use D to select a one-time alarm (alarm number 2 through 5).",
+      "button": "D",
+      "press": "tap",
+      "times": 1,
+      "screen": null,
+      "cite": {
+       "page": 4,
+       "quote": "In the Alarm Mode, use D to select a one-time alarm"
+      }
+     },
+     {
+      "text": "Press A to toggle the displayed alarm on and off.",
+      "button": "A",
+      "press": "tap",
+      "times": 1,
+      "screen": null,
+      "cite": {
+       "page": 4,
+       "quote": "Press A to toggle the displayed alarm on and off."
+      }
+     }
+    ]
+   },
+   {
+    "id": "select-the-operation-of-alarm1",
+    "title": "Select the operation of Alarm1",
+    "group": "Alarm",
+    "steps": [
+     {
+      "text": "In the Alarm Mode, use D to select Alarm1.",
+      "button": "D",
+      "press": "tap",
+      "times": 1,
+      "screen": null,
+      "cite": {
+       "page": 4,
+       "quote": "In the Alarm Mode, use D to select Alarm1."
+      }
+     },
+     {
+      "text": "Press A to cycle through the available settings in the sequence shown below. Snooze alarm on indicator and one-time alarm on indicator One-time alarm on Snooze alarm on Alarm off",
+      "button": "A",
+      "press": "tap",
+      "times": 1,
+      "screen": null,
+      "cite": {
+       "page": 4,
+       "quote": "Press A to cycle through the available settings in the sequence shown below."
+      }
+     }
+    ]
+   },
+   {
+    "id": "turn-the-hourly-time-signal-on-and-off",
+    "title": "Turn the hourly time signal on and off",
+    "group": "Alarm",
+    "steps": [
+     {
+      "text": "In the Alarm Mode, use D to select the Hourly Time Hourly time signal on Signal (:00).",
+      "button": "D",
+      "press": "tap",
+      "times": 1,
+      "screen": null,
+      "cite": {
+       "page": 4,
+       "quote": "In the Alarm Mode, use D to select the Hourly Time"
+      }
+     },
+     {
+      "text": "Press A to toggle it on and off.",
+      "button": "A",
+      "press": "tap",
+      "times": 1,
+      "screen": null,
+      "cite": {
+       "page": 4,
+       "quote": "Press A to toggle it on and off."
+      }
+     }
+    ]
+   },
+   {
+    "id": "set-the-time-and-date-manually",
+    "title": "Set the time and date manually",
+    "group": "Time",
+    "steps": [
+     {
+      "text": "In the Timekeeping Mode, hold down A until the city code starts to flash, which indicates the setting screen.",
+      "button": "A",
+      "press": "hold",
+      "times": 1,
+      "screen": null,
+      "cite": {
+       "page": 5,
+       "quote": "In the Timekeeping Mode, hold down A until the city"
+      }
+     },
+     {
+      "text": "Press C to change the flashing contents in the sequence shown below to select other settings.",
+      "button": "C",
+      "press": "tap",
+      "times": 1,
+      "screen": null,
+      "cite": {
+       "page": 5,
+       "quote": "Press C to change the flashing contents in the"
+      }
+     },
+     {
+      "text": "When the setting you want to change is flashing, use B and/or D to change it as described below. Screen:",
+      "button": "B",
+      "press": "tap",
+      "times": 1,
+      "screen": null,
+      "cite": {
+       "page": 5,
+       "quote": "When the setting you want to change is flashing, use B and/or D to"
+      }
+     },
+     {
+      "text": "Press A to exit the setting screen.",
+      "button": "A",
+      "press": "tap",
+      "times": 1,
+      "screen": null,
+      "cite": {
+       "page": 5,
+       "quote": "Press A to exit the setting screen."
+      }
+     }
+    ]
+   },
+   {
+    "id": "change-the-daylight-saving-time-summer-time-setting",
+    "title": "Change the Daylight Saving Time (summer time) setting",
+    "group": "Display",
+    "steps": [
+     {
+      "text": "In the Timekeeping Mode, hold down A until the city code starts to flash, which indicates the setting screen.",
+      "button": "A",
+      "press": "hold",
+      "times": 1,
+      "screen": null,
+      "cite": {
+       "page": 5,
+       "quote": "In the Timekeeping Mode, hold down A until the city code starts to flash,"
+      }
+     },
+     {
+      "text": "Press C and the DST setting screen appears.",
+      "button": "C",
+      "press": "tap",
+      "times": 1,
+      "screen": null,
+      "cite": {
+       "page": 5,
+       "quote": "Press C and the DST setting screen appears."
+      }
+     },
+     {
+      "text": "Use D to cycle through the DST settings in the sequence shown below.",
+      "button": "D",
+      "press": "tap",
+      "times": 1,
+      "screen": null,
+      "cite": {
+       "page": 5,
+       "quote": "Use D to cycle through the DST settings in the sequence shown below."
+      }
+     },
+     {
+      "text": "When the setting you want is selected, press A to exit the setting screen.",
+      "button": "A",
+      "press": "tap",
+      "times": 1,
+      "screen": null,
+      "cite": {
+       "page": 5,
+       "quote": "When the setting you want is selected, press A to exit the setting screen."
+      }
+     }
+    ]
+   }
+  ],
+  "symbols": [],
+  "modes": [],
+  "special": [],
+  "battery": [],
+  "water": [],
+  "troubleshooting": []
+ },
+ "readBy": "parser",
+ "parser": 1,
+ "sha256": "9cd1b075123723d1f5d92ccb3586ab90d0db37c67c51d15d4ee04485dfed5848",
+ "readAt": "2026-12-25T08:17:15.513Z",
+ "checkedAt": "2026-12-30T10:12:07.678Z",
+ "link": "ok"
+}

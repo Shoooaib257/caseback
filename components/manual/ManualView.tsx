@@ -16,8 +16,9 @@ import { PageFan } from '../motion/PageFan';
 import { Cite } from './Cited';
 import { ManualPage } from './ManualPage';
 import { Troubleshoot } from './Troubleshoot';
+import { TypeNote } from './TypeNote';
 
-export function ManualView({ watch, others }: { watch: Watch; others: Tile[] }) {
+export function ManualView({ watch, others, like }: { watch: Watch; others: Tile[]; like: string }) {
   const [flipped, setFlipped] = useState(false);
   const [flat, setFlat] = useState(false);
   const noModel = useCallback(() => setFlat(true), []);
@@ -111,11 +112,14 @@ export function ManualView({ watch, others }: { watch: Watch; others: Tile[] }) 
           <p className="text-muted">{watch.brand} · {watch.kind}</p>
           <h1 className={`display stretch mt-1 text-balance ${watch.model.length > 10 ? 'text-6xl sm:text-8xl' : 'text-7xl sm:text-9xl'}`}>{watch.model.replaceAll('-', '\u2011')}</h1>
           <p className="mt-4 max-w-xl text-lg text-ink-2">{watch.intro}</p>
-          <p className="mt-2 text-sm text-muted">{watch.caveat}</p>
+          {!like && <p className="mt-2 text-sm text-muted">{watch.caveat}</p>}
           <p className="mt-2 text-sm">
             <a className="underline underline-offset-4" href={watch.source.url} target="_blank" rel="noreferrer">{watch.source.title}</a>
             <span className="text-muted">{watch.source.textChecked ? ' · every instruction checked against this text' : watch.unplaced ? ' · scanned, not searchable' : ' · read from page images, not text-checked'}</span>
           </p>
+          {like && <TypeNote brand={like} />}
+          {watch.source.link === 'dead' && <p className="mt-2 text-sm">The maker’s link no longer works. This guide was read from it while it did.</p>}
+          {watch.source.link === 'changed' && <p className="mt-2 text-sm">The maker has changed this manual since the guide was read. Check a step against the original before relying on it.</p>}
           <div className="no-print mt-5 flex flex-wrap gap-2">
             {movement && <Link href={`/doctor?calibre=${movement.calibre}`} className="btn">Check its accuracy</Link>}
             {SIMS[watch.id] && <Link href={`/watch/${watch.id}/go`} className="btn btn-primary">Get me there</Link>}
@@ -139,7 +143,7 @@ export function ManualView({ watch, others }: { watch: Watch; others: Tile[] }) 
           <ul className="mt-3 grid gap-2 sm:grid-cols-2">
             {lessons.map((l) => (
               <li key={l.id}>
-                <Link href={`/watch/${watch.id}/learn/${l.id}`} className="card flex h-full items-center justify-between gap-3 p-4 transition-colors hover:border-accent">
+                <Link href={`/watch/${watch.id}/learn/${l.id}${like && `?for=${encodeURIComponent(like)}`}`} className="card flex h-full items-center justify-between gap-3 p-4 transition-colors hover:border-accent">
                   <span>
                     <span className="block font-medium">{l.title}</span>
                     <span className="text-sm text-muted">{l.group} · {l.steps.length} {l.steps.length === 1 ? 'step' : 'steps'}</span>
@@ -156,6 +160,7 @@ export function ManualView({ watch, others }: { watch: Watch; others: Tile[] }) 
           {watch.lessons.map((l) => (
             <section key={l.id}>
               <h2 className="text-xl font-semibold">{l.title}</h2>
+              {l.cautions?.map((c) => <p key={c.text}><strong>Before you start:</strong> {c.text} (p. {c.cite.page})</p>)}
               <ol className="list-decimal pl-5">{l.steps.map((s, i) => <li key={i}>{s.text} (p. {s.cite.page})</li>)}</ol>
             </section>
           ))}

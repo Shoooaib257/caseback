@@ -7,8 +7,9 @@ import { toggleBookmark, useSaved } from '@/lib/collection';
 import { WatchView } from '../watch/WatchView';
 import { Cite } from './Cited';
 import { ManualPage } from './ManualPage';
+import { TypeNote } from './TypeNote';
 
-export function LessonView({ watch, lesson }: { watch: Watch; lesson: Lesson }) {
+export function LessonView({ watch, lesson, like }: { watch: Watch; lesson: Lesson; like: string }) {
   const [at, setAt] = useState(0);
   const [presses, setPresses] = useState(0);
   const [hint, setHint] = useState('');
@@ -58,12 +59,19 @@ export function LessonView({ watch, lesson }: { watch: Watch; lesson: Lesson }) 
       </div>
       <div className="teach-text">
         <div className="flex items-center justify-between gap-3">
-          <Link href={`/watch/${watch.id}`} className="btn btn-quiet -ml-4"><ArrowLeft size={16} /> {watch.model}</Link>
+          <Link href={`/watch/${watch.id}${like && `?for=${encodeURIComponent(like)}`}`} className="btn btn-quiet -ml-4"><ArrowLeft size={16} /> {watch.model}</Link>
           <button type="button" className="btn btn-quiet" aria-pressed={saved} onClick={() => toggleBookmark(watch.id, lesson.id)}>
             <Bookmark size={16} fill={saved ? 'currentColor' : 'none'} /> {saved ? 'Bookmarked' : 'Bookmark'}
           </button>
         </div>
         <h1 className="display mt-2 text-5xl sm:text-7xl">{lesson.title}</h1>
+        {like && <TypeNote brand={like} />}
+        {!!lesson.cautions?.length && (
+          <div className="card mt-4 p-4" role="note">
+            <p className="font-semibold">Before you start</p>
+            <ul className="mt-1 space-y-1">{lesson.cautions.map((c) => <li key={c.text}>{c.text} <Cite cite={c.cite} source={watch.source} /></li>)}</ul>
+          </div>
+        )}
         <ol className="mt-5 flex gap-1" aria-label="Steps">
           {lesson.steps.map((_, i) => (
             <li key={i} className="flex-1">

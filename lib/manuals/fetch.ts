@@ -4,7 +4,7 @@ import 'server-only';
 export const MAKERS = [
   'casio.com', 'seikowatches.com', 'citizenwatch.com', 'citizenwatch-global.com', 'citizen.jp', 'timex.com',
   'orient-watch.com', 'garmin.com', 'fossil.com', 'tissotwatches.com', 'hamiltonwatch.com', 'suunto.com',
-  'polar.com', 'amazfit.com', 'swatch.com', 'bulova.com', 'apple.com', 'samsung.com', 'boat-lifestyle.com',
+  'polar.com', 'amazfit.com', 'swatch.com', 'bulova.com', 'miyotamovement.com', 'timemodule.com', 'apple.com', 'samsung.com', 'boat-lifestyle.com',
 ];
 // boAt's support site serves its manuals from a shared host, so only its own folder there counts.
 const FILES = ['https://prod4-sprcdn-assets.sprinklr.com/200052/'];

@@ -25,6 +25,14 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           </nav>
         </header>
         <main id="main" className="mx-auto max-w-7xl px-4 pb-24 sm:px-8">{children}</main>
+        <footer className="no-print mx-auto max-w-7xl px-4 pb-8 text-sm text-muted sm:px-8">
+          <p className="max-w-2xl">
+            F-91W 3D model by <a className="underline" href="https://sketchfab.com/3d-models/casio-f-91w-7026d57540ff4574b413e97dbcb7a216">zachernuk</a>, based
+            on <a className="underline" href="https://sketchfab.com/3d-models/reloj-casio-f91w-0518a9ae9cd14ae89efffa4213a8cce4">a model by ivan_fragio</a>, both <a className="underline" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+            We changed the materials, colours, display and one button.
+          </p>
+          <p className="mt-2 max-w-2xl">Caseback is independent. It is not affiliated with or endorsed by Casio or any other watchmaker. Brand names belong to their owners.</p>
+        </footer>
       </body>
     </html>
   );

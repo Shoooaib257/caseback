@@ -26,7 +26,7 @@ export function CatalogResults({ query }: { query: string }) {
   async function open(e: Entry) {
     setBusy(e.url); setError('');
     try {
-      const res = await fetch('/api/manual', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ brand: e.brand, model: e.name, module: e.module.slice(0, 20) || null }) });
+      const res = await fetch('/api/manual', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ brand: e.brand, model: e.name, module: e.module.slice(0, 40) || null }) });
       const last = JSON.parse((await res.text()).trim().split('\n').at(-1)!) as { id?: string; error?: string };
       if (!last.id) throw new Error(last.error ?? 'That did not work.');
       router.push(`/watch/${last.id}`);
@@ -44,13 +44,13 @@ export function CatalogResults({ query }: { query: string }) {
           <li key={e.url}>
             {e.kind === 'manual' ? (
               <button type="button" className={card} disabled={!!busy} onClick={() => open(e)}>
-                <span className="min-w-0 flex-1"><span className="block font-medium">{e.brand} {e.name}</span><span className="text-sm text-muted">{e.features.slice(0, 3).join(' · ') || 'Official manual'}</span></span>
+                <span className="min-w-0 flex-1"><span className="block font-medium">{e.brand} {e.name}</span><span className="text-sm text-muted">{[e.lessons ? 'Guide' : e.lessons === 0 ? 'Original pages' : 'Official manual', ...e.features.slice(0, 2)].join(' · ')}</span></span>
                 {busy === e.url && <LoaderCircle size={20} className="animate-spin" aria-label="Opening" />}
               </button>
             ) : (
               <a className={card} href={e.url} target="_blank" rel="noreferrer">
                 {e.image && <img src={e.image} alt="" loading="lazy" referrerPolicy="no-referrer" className="size-20 rounded-lg object-cover" />}
-                <span className="min-w-0 flex-1"><span className="block font-medium">{e.name}</span><span className="text-sm text-muted">{[e.brand, money(e)].filter(Boolean).join(' · ')}</span></span>
+                <span className="min-w-0 flex-1"><span className="block font-medium">{e.name}</span><span className="text-sm text-muted">{[e.brand, money(e), 'Maker’s site'].filter(Boolean).join(' · ')}</span></span>
                 <ExternalLink size={16} aria-label="Opens the maker’s site" />
               </a>
             )}

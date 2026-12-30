@@ -1,6 +1,7 @@
 /** Reads "To set the time … 1. Press A" procedures out of a manual, with no AI. */
 import type { Lesson, Manual, Step } from '../schema';
 import type { Block } from './layout';
+import { damaged } from './verify';
 
 const HEADING = /^To [a-z][^.]{4,70}$/;
 const STEP = /^(\d{1,2})\.\s*(.*)$/;
@@ -13,6 +14,8 @@ const GROUPS: [RegExp, Lesson['group']][] = [
   [/alarm|signal/i, 'Alarm'], [/stopwatch|split|lap|elapsed|finish/i, 'Stopwatch'], [/timer|countdown/i, 'Timer'],
   [/illuminat|light|display|tone/i, 'Display'], [/time|date|city|dst|summer/i, 'Time'],
 ];
+
+export const groupOf = (title: string): Lesson['group'] => GROUPS.find(([match]) => match.test(title))?.[1] ?? 'Other';
 
 interface Raw { title: string; steps: { n: number; text: string; first: string; page: number }[] }
 
@@ -62,17 +65,17 @@ function toStep(raw: Raw['steps'][number]): Step {
   };
 }
 
-const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+export const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
 
 export function lessons(pages: Block[]): Lesson[] {
   const seen = new Set<string>();
   return procedures(pages).flatMap(({ title, steps }) => {
     // A procedure with a missing or out-of-order step is worse than no procedure.
-    const whole = steps.length > 0 && steps.every((s, i) => s.n === i + 1 && s.text.length >= 10 && s.text.length <= 700);
+    const whole = steps.length > 0 && steps.every((s, i) => s.n === i + 1 && s.text.length >= 10 && s.text.length <= 700 && !damaged(s.text));
     const name = title.replace(/^To /, '').replace(/^./, (c) => c.toUpperCase());
     if (!whole || seen.has(slug(name))) return [];
     seen.add(slug(name));
-    return [{ id: slug(name), title: name, group: GROUPS.find(([match]) => match.test(name))?.[1] ?? 'Other', steps: steps.map(toStep) }];
+    return [{ id: slug(name), title: name, group: groupOf(name), steps: steps.map(toStep) }];
   });
 }
 
@@ -86,7 +89,7 @@ export function manualFrom(found: Lesson[]): Manual {
         const step = l.steps.find((s) => s.button === id);
         return step ? [{ when: l.title, does: step.text, cite: step.cite }] : [];
       });
-      return { id, label: id, name: `Button ${id}`, side: 'left' as const, at: 0.5, summary: `Used in ${uses.length} of the procedures below.`, uses: uses.slice(0, 4) };
+      return { id, label: id === 'crown' ? 'Crown' : id, name: id === 'crown' ? 'Crown' : `Button ${id}`, side: 'left' as const, at: 0.5, summary: `Used in ${uses.length} of the procedures below.`, uses: uses.slice(0, 4) };
     }),
     symbols: [], modes: [], special: [], battery: [], water: [], troubleshooting: [],
   };

@@ -4,10 +4,12 @@
  * refuses three times running is left alone.
  *
  *   npx tsx scripts/catalog.ts            every source
- *   npx tsx scripts/catalog.ts casio      just one (casio, seiko, boat, shops, commons)
+ *   npx tsx scripts/catalog.ts casio      just one (casio, seiko, citizen, miyota, tmi, boat, shops, commons)
+ *   npx tsx scripts/catalog.ts collect    only rebuild the file from what was already fetched
  */
 import { appendFile, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { blocks } from '../lib/manuals/layout';
+import { crownLessons } from '../lib/manuals/crown';
 import { features, lessons } from '../lib/manuals/parse';
 import { sheets } from '../lib/manuals/pdf';
 
@@ -119,6 +121,70 @@ async function seiko() {
   }
 }
 
+/** Movement makers. The PDF is kept, so a better parser needs no second visit. */
+async function movement(brand: string, name: string, id: string, address: string, save: (row: Row) => Promise<void>) {
+  const url = new URL(address).href;
+  const file = `${name}-${id}`.toLowerCase();
+  const res = await get(url, 800);
+  const bytes = res && new Uint8Array(await res.arrayBuffer());
+  if (!bytes || Buffer.from(bytes.subarray(0, 5)).toString() !== '%PDF-') return save({ key: id });
+  await writeFile(`${DIR}/pdf/${file}.pdf`, bytes);
+  await save({ key: id, brand, name: `Calibre ${id}`, module: id, kind: 'manual', url, features: [], text: true, pdf: `${file}.pdf` });
+}
+
+async function miyota() {
+  const { done, save } = await source('miyota');
+  const site = 'https://miyotamovement.com';
+  const ids = new Set<string>();
+  for (let type = 1; type <= 9; type++) {
+    for (let page = 1; page <= 5; page++) {
+      const html = await (await get(`${site}/product/?page=${page}&ct${type}=1`, 800))?.text() ?? '';
+      const before = ids.size;
+      for (const [, id] of html.matchAll(/href="\/product\/([0-9A-Z]{4})\/"/g)) ids.add(id!);
+      if (ids.size === before || !html.includes(`page=${page + 1}`)) break;
+    }
+  }
+  console.log('miyota movements', ids.size);
+  for (const id of ids) {
+    if (done.has(id)) continue;
+    const html = await (await get(`${site}/product/${id}/`, 800))?.text() ?? '';
+    const href = /href="([^"]+\.pdf)"[^>]*>\s*Instruction Manual/.exec(html)?.[1];
+    if (href) await movement('Miyota', 'miyota', id, new URL(href, site).href, save); else await save({ key: id });
+  }
+}
+
+async function tmi() {
+  const { done, save } = await source('tmi');
+  const site = 'https://www.timemodule.com';
+  const pages = ['/en/product_line_up/'];
+  const found = new Map<string, string>();
+  for (const page of pages) {
+    const html = await (await get(site + page, 800))?.text() ?? '';
+    for (const [, href] of html.matchAll(/href="(?:https:\/\/www\.timemodule\.com)?(\/en\/product_line_up\/[a-zA-Z0-9_\-/]+\/)"/g)) if (!pages.includes(href!)) pages.push(href!);
+    for (const [, href, id] of html.matchAll(/href="([^"]+\/operation_manual\/([0-9A-Z]{4})_OM\.pdf)"/g)) found.set(id!, new URL(href!, site).href);
+  }
+  console.log('tmi movements', found.size);
+  for (const [id, url] of found) if (!done.has(id)) await movement('Seiko TMI', 'tmi', id, url, save);
+}
+
+/** Citizen's terms reserve its text, so only names and links are listed. A manual is read when an owner opens it. */
+async function citizen() {
+  const { done, save } = await source('citizen');
+  const site = 'https://www.citizenwatch-global.com';
+  for (const letter of '0123456789ABCDEFGHJPUWY') {
+    const html = await (await get(`${site}/ajax/support/manual_en?article_data_field_field01=caliber_${letter}`, 800))?.text() ?? '';
+    for (const [, href, label] of html.matchAll(/<a href="([^"]+)"[^>]*><span>([^<]+)<\/span>/g)) {
+      const name = label!.trim();
+      if (done.has(name)) continue;
+      const page = new URL(href!, site).href;
+      const pdf = page.endsWith('.pdf') ? page
+        : /href="([^"]+\/support\/pdf[^"]*\/e\.pdf)"/.exec(await (await get(page, 800))?.text() ?? '')?.[1];
+      await save({ key: name, brand: 'Citizen', name: `Calibre ${name}`, module: name, kind: pdf ? 'manual' : 'card', url: pdf ? new URL(pdf, site).href : page, features: [], text: !!pdf });
+    }
+  }
+  console.log('citizen', done.size);
+}
+
 async function boat() {
   const { done, save } = await source('boat');
   const map = await get('https://support.boat-lifestyle.com/sitemap_posts.xml', 500);
@@ -199,7 +265,12 @@ async function collect() {
       if (row.brand) all.set(`${file}:${row.key}`, row);
     }
   }
-  const entries = [...all.values()].map(({ key: _, lessons: __, ...entry }) => entry);
+  for (const row of all.values()) {
+    if (typeof row.pdf === 'string') row.lessons = crownLessons(blocks(await sheets(new Uint8Array(await readFile(`${DIR}/pdf/${row.pdf}`))))).length;
+    // The Casio parser misreads Seiko's tables, so what it counted there is not a guide.
+    else if (row.brand === 'Seiko') row.lessons = 0;
+  }
+  const entries = [...all.values()].map(({ key: _, pdf: __, ...entry }) => entry);
   await writeFile('data/catalog.json', `[\n${entries.map((e) => JSON.stringify(e)).join(',\n')}\n]\n`);
   const tally: Record<string, { manuals: number; withLessons: number; cards: number }> = {};
   for (const row of all.values()) {
@@ -210,9 +281,10 @@ async function collect() {
   console.log(entries.length, 'watches in data/catalog.json');
 }
 
-const SOURCES: Record<string, () => Promise<void>> = { casio, seiko, boat, shops, commons };
+const SOURCES: Record<string, () => Promise<void>> = { casio, seiko, citizen, miyota, tmi, boat, shops, commons };
 
 await mkdir(`${DIR}/text`, { recursive: true });
+await mkdir(`${DIR}/pdf`, { recursive: true });
 const chosen = process.argv.slice(2);
 if (chosen[0] !== 'collect') {
   await Promise.all(Object.entries(SOURCES).filter(([name]) => !chosen.length || chosen.includes(name)).map(([name, run]) =>

@@ -26,7 +26,8 @@ function Picture({ watch }: { watch: Tile }) {
       try {
         const { still } = await import('../watch/model');
         await document.fonts?.ready;
-        if (!gone) setSrc(still(watch.unplaced ? { ...watch, buttons: [] } : watch, SHOWN, document.documentElement.classList.contains('lit')));
+        const url = await still(watch.unplaced ? { ...watch, buttons: [] } : watch, SHOWN, document.documentElement.classList.contains('lit'));
+        if (!gone) setSrc(url);
       } catch { setFlat(true); }
     };
     const view = new IntersectionObserver(([e]) => { if (e?.isIntersecting && !seen) { seen = true; void take(); } }, { rootMargin: '200px' });

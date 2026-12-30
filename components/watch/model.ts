@@ -1,6 +1,5 @@
 /** A generic watch in three.js, built from the few facts a manual gives us: face, shape and buttons. */
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import type { Button, Screen, Watch } from '@/lib/schema';
 import { PATHS, SEG, width } from './Lcd';
 
@@ -121,11 +120,38 @@ export interface Model {
   pins: Map<string, Pin>;
   setScreen(screen: Screen, blinkOn: boolean): void;
   setHands(date: Date): void;
-  setTarget(id: string | null): void;
-  dispose(): void;
+  /** Present on a watch that lights its own display; the studio lights the others. */
+  setLit?(lit: boolean): void;
+  /** Told how far the watch is turned, in radians, before each picture. */
+  setTurn?(angle: number): void;
+  /** What a button looks like when it is not being pointed at. */
+  steel: string;
 }
 
-export function buildWatch(watch: Look): Model {
+/** Points out a button by colour. */
+export function setTarget({ pins, steel }: Model, id: string | null) {
+  for (const [key, pin] of pins) {
+    const material = (pin.mesh as THREE.Mesh).material as THREE.MeshStandardMaterial;
+    material.color.set(key === id ? css('--accent') : steel);
+    material.metalness = key === id ? 0.2 : 0.95;
+    material.emissive.set(key === id ? css('--accent') : '#000');
+    material.emissiveIntensity = 0.35;
+  }
+}
+
+export function dispose({ group }: Model) {
+  group.traverse((o) => {
+    if (!(o instanceof THREE.Mesh)) return;
+    o.geometry.dispose();
+    const m = o.material as THREE.MeshStandardMaterial;
+    for (const map of [m.map, m.bumpMap, m.roughnessMap, m.emissiveMap]) map?.dispose();
+    m.dispose();
+  });
+}
+
+export const buildWatch = async (watch: Look): Promise<Model> => (watch.module === '593' ? (await import('./f91')).buildF91(watch) : buildGeneric(watch));
+
+function buildGeneric(watch: Look): Model {
   const group = new THREE.Group();
   const steel = watch.face === 'analog';
   const add = <T extends THREE.Object3D>(o: T, z = 0): T => { o.position.z += z; group.add(o); return o; };
@@ -236,45 +262,41 @@ export function buildWatch(watch: Look): Model {
   group.traverse((o) => { if (o instanceof THREE.Mesh && o !== glassMesh) { o.castShadow = true; o.receiveShadow = true; } });
 
   return {
-    group, pins,
+    group, pins, steel: '#c2c9ce',
     setScreen(screen, on) { if (steel) return; drawLcd(lcd.ctx, screen, on); lcd.texture.needsUpdate = true; },
     setHands(d) {
       const s = d.getSeconds(), m = d.getMinutes() + s / 60, h = (d.getHours() % 12) + m / 60;
       [h / 12, m / 60, s / 60].forEach((part, i) => { if (hands[i]) hands[i].rotation.z = -part * Math.PI * 2; });
     },
-    setTarget(id) {
-      for (const [key, pin] of pins) {
-        const material = (pin.mesh as THREE.Mesh).material as THREE.MeshStandardMaterial;
-        material.color.set(key === id ? css('--accent') : '#c2c9ce');
-        material.metalness = key === id ? 0.2 : 0.95;
-        material.emissive.set(key === id ? css('--accent') : '#000');
-        material.emissiveIntensity = 0.35;
-      }
-    },
-    dispose() {
-      group.traverse((o) => {
-        if (!(o instanceof THREE.Mesh)) return;
-        o.geometry.dispose();
-        const m = o.material as THREE.MeshStandardMaterial;
-        m.map?.dispose();
-        m.dispose();
-      });
-    },
   };
+}
+
+/** A dark room with a few large lights, as in a product photograph. Watches reflect only this. */
+function softboxes() {
+  const room = new THREE.Scene();
+  room.background = new THREE.Color('#2a2d31');
+  for (const [w, h, x, y, z, strength] of [[9, 5, 0, 8, 3, 7], [2.2, 10, -8, 1, 3, 9], [2.2, 10, 8, 0, 1, 5], [7, 3, 2, 5, 10, 3], [8, 5, -2, 3, -9, 5], [13, 9, -1, 1, 12, 0.85], [10, 6, 0, -8, 2, 0.8]] as const) {
+    const light = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(strength, strength, strength), side: THREE.DoubleSide }));
+    light.position.set(x, y, z);
+    light.lookAt(0, 0, 0);
+    room.add(light);
+  }
+  return room;
 }
 
 /** Renderer, lights and camera, shared by the live watch and the still pictures. */
 export function buildStudio(target?: HTMLCanvasElement) {
   const renderer = new THREE.WebGLRenderer({ canvas: target, alpha: true, antialias: true, preserveDrawingBuffer: !target });
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  // Keeps printed colours true; the film curve washed them out.
+  renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
-  const room = new RoomEnvironment();
-  const environment = pmrem.fromScene(room, 0.03);
+  const room = softboxes();
+  const environment = pmrem.fromScene(room, 0.02);
   scene.environment = environment.texture;
-  room.dispose();
+  room.traverse((o) => { if (o instanceof THREE.Mesh) { o.geometry.dispose(); (o.material as THREE.Material).dispose(); } });
   pmrem.dispose();
   const key = new THREE.DirectionalLight('#fff', 2.6);
   key.position.set(-5, 8, 10);
@@ -293,11 +315,11 @@ export function buildStudio(target?: HTMLCanvasElement) {
   return {
     renderer, scene, camera,
     /** Night: the room goes down, an edge light picks out the case and the display lights it. */
-    mood(lit: boolean) {
+    mood(lit: boolean, glowing = true) {
       scene.environmentIntensity = lit ? 0.38 : 0.95;
       key.intensity = lit ? 0.7 : 2.6;
       rim.intensity = lit ? 5 : 1;
-      glow.intensity = lit ? 9 : 0;
+      glow.intensity = lit && glowing ? 9 : 0;
     },
     size(w: number, h: number, tall = 8.6, wide = 8.4) {
       renderer.setSize(w, h, false);
@@ -312,11 +334,12 @@ export function buildStudio(target?: HTMLCanvasElement) {
 
 let studio: ReturnType<typeof buildStudio> | null = null;
 /** One picture of a watch, for tiles. Reuses a single hidden renderer. */
-export function still(watch: Look, screen: Screen, lit: boolean, w = 480, h = 600) {
+export async function still(watch: Look, screen: Screen, lit: boolean, w = 480, h = 600) {
+  const model = await buildWatch(watch);
   studio ??= buildStudio();
   studio.size(w, h, 8.8, 7.6);
-  studio.mood(lit);
-  const model = buildWatch(watch);
+  studio.mood(lit, !model.setLit);
+  model.setLit?.(lit);
   model.setScreen(screen, true);
   model.setHands(new Date(2026, 0, 1, 10, 8, 36));
   model.group.rotation.set(0.12, -0.42, 0);
@@ -324,6 +347,6 @@ export function still(watch: Look, screen: Screen, lit: boolean, w = 480, h = 60
   studio.renderer.render(studio.scene, studio.camera);
   const url = studio.renderer.domElement.toDataURL('image/webp', 0.9);
   studio.scene.remove(model.group);
-  model.dispose();
+  dispose(model);
   return url;
 }

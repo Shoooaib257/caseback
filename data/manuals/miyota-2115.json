@@ -1,0 +1,153 @@
+{
+ "version": 1,
+ "watch": {
+  "id": "miyota-2115",
+  "brand": "Miyota",
+  "model": "Calibre 2115",
+  "module": "2115",
+  "alsoCalled": [],
+  "kind": "From the official manual",
+  "intro": "2 procedures, read from the maker's own manual.",
+  "caveat": "Check that the back of your watch shows 2115.",
+  "face": "analog",
+  "shape": "round",
+  "features": [],
+  "unplaced": true,
+  "source": {
+   "title": "Miyota official manual",
+   "url": "https://miyotamovement.com/uploads/product/product_DCbnWQfUwtyOdSEJ6m.pdf",
+   "textChecked": true
+  },
+  "buttons": [
+   {
+    "id": "crown",
+    "label": "Crown",
+    "name": "Crown",
+    "side": "left",
+    "at": 0.5,
+    "summary": "Used in 2 of the procedures below.",
+    "uses": [
+     {
+      "when": "Set the time",
+      "does": "Pull the crown out to the 2nd position.",
+      "cite": {
+       "page": 1,
+       "quote": "Pull the crown out to the 2nd position."
+      }
+     },
+     {
+      "when": "Set the date",
+      "does": "Pull the crown out to the 1st position.",
+      "cite": {
+       "page": 1,
+       "quote": "Pull the crown out to the 1st position."
+      }
+     }
+    ]
+   }
+  ],
+  "lessons": [
+   {
+    "id": "set-the-time",
+    "title": "Set the time",
+    "group": "Time",
+    "steps": [
+     {
+      "text": "Pull the crown out to the 2nd position.",
+      "button": "crown",
+      "press": "pull",
+      "times": 2,
+      "screen": null,
+      "cite": {
+       "page": 1,
+       "quote": "Pull the crown out to the 2nd position."
+      }
+     },
+     {
+      "text": "Turn the crown to set hour and minute hands.",
+      "button": "crown",
+      "press": "turn",
+      "times": 1,
+      "screen": null,
+      "cite": {
+       "page": 1,
+       "quote": "Turn the crown to set hour and minute hands."
+      }
+     },
+     {
+      "text": "When the crown is pushed back to the normal position, second hand begins to run.",
+      "button": "crown",
+      "press": "push",
+      "times": 1,
+      "screen": null,
+      "cite": {
+       "page": 1,
+       "quote": "When the crown is pushed back to the normal position,"
+      }
+     }
+    ]
+   },
+   {
+    "id": "set-the-date",
+    "title": "Set the date",
+    "group": "Time",
+    "steps": [
+     {
+      "text": "Pull the crown out to the 1st position.",
+      "button": "crown",
+      "press": "pull",
+      "times": 1,
+      "screen": null,
+      "cite": {
+       "page": 1,
+       "quote": "Pull the crown out to the 1st position."
+      }
+     },
+     {
+      "text": "Turn the crown counter-clockwise to set the date.",
+      "button": "crown",
+      "press": "turn",
+      "times": 1,
+      "screen": null,
+      "cite": {
+       "page": 1,
+       "quote": "Turn the crown counter-clockwise to set the date."
+      }
+     },
+     {
+      "text": "After the date has been set, push the crown back to the normal position.",
+      "button": "crown",
+      "press": "push",
+      "times": 1,
+      "screen": null,
+      "cite": {
+       "page": 1,
+       "quote": "After the date has been set, push the crown back to the normal position."
+      }
+     }
+    ],
+    "cautions": [
+     {
+      "text": "If the date is set between the hours of around 9:00 PM and 1:00 AM, the date may not change the following day.",
+      "cite": {
+       "page": 1,
+       "quote": "If the date is set between the hours of around 9:00 PM and 1:00"
+      }
+     }
+    ]
+   }
+  ],
+  "symbols": [],
+  "modes": [],
+  "special": [],
+  "battery": [],
+  "water": [],
+  "troubleshooting": []
+ },
+ "readBy": "parser",
+ "parser": 2,
+ "sha256": "dbf88bb1cc2d73a99c8c68515fae72d6165bc74bd1959d7835d1b33e8946682b",
+ "readAt": "2026-12-30T10:16:54.227Z",
+ "checkedAt": "2026-12-30T10:16:54.227Z",
+ "link": "ok"
+}

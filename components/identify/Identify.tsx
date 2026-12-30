@@ -3,6 +3,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { ImagePlus, LoaderCircle, X } from 'lucide-react';
 import type { Candidate, IdentifyResult } from '@/app/api/identify/route';
+import { ByType } from './ByType';
 import { preparePhoto, type Photo } from '@/lib/photo';
 
 const VIEWS = [['front', 'Front', 'The dial or display'], ['back', 'Back', 'The number is printed here'], ['side', 'Side', 'Buttons and crown']] as const;
@@ -10,7 +11,7 @@ type View = (typeof VIEWS)[number][0];
 const LEVEL = { exact: 'Exact: the number matches', likely: 'Likely: it looks the same', unsure: 'Unsure: check before trusting' };
 const STAGE = { finding: 'Looking for the official manual', downloading: 'Downloading the manual', reading: 'Reading the manual. A new one takes a minute or two', checking: 'Checking every instruction against the text' };
 
-export function Identify({ mode: initial, text }: { mode: 'photo' | 'describe'; text: string }) {
+export function Identify({ mode: initial, text }: { mode: 'photo' | 'describe' | 'type'; text: string }) {
   const router = useRouter();
   const [mode, setMode] = useState(initial);
   const [photos, setPhotos] = useState<Partial<Record<View, Photo>>>({});
@@ -21,6 +22,8 @@ export function Identify({ mode: initial, text }: { mode: 'photo' | 'describe'; 
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
   const [dive, setDive] = useState(false);
+  /** Photos cannot be read right now, so the owner reads the number off the back instead. */
+  const [byHand, setByHand] = useState(false);
 
   async function add(view: View, file: File | undefined) {
     if (!file) return;
@@ -52,13 +55,13 @@ export function Identify({ mode: initial, text }: { mode: 'photo' | 'describe'; 
     try {
       const res = await fetch('/api/identify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ images: mode === 'photo' ? images : [], description }) });
       const data = await res.json().catch(() => ({ error: 'The server did not answer.' }));
-      if (!res.ok) setError(data.error);
+      if (!res.ok) { setError(data.error); setByHand(data.code === 'no-key' || data.code === 'busy'); }
       else setResult(data);
     } catch { setError('Could not reach the server. Check your connection.'); }
     setBusy('');
   }
 
-  async function open(id: string) {
+  async function open(id: string, like = '') {
     // Keep the owner's photo so the manual can put buttons on it.
     const front = mode === 'photo' ? photos.front : undefined;
     if (front && result?.buttons.length) {
@@ -66,11 +69,11 @@ export function Identify({ mode: initial, text }: { mode: 'photo' | 'describe'; 
     }
     setDive(true);
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    setTimeout(() => router.push(`/watch/${id}`), calm ? 0 : 700);
+    setTimeout(() => router.push(`/watch/${id}${like && `?for=${encodeURIComponent(like)}`}`), calm ? 0 : 700);
   }
 
-  async function confirm(c: Pick<Candidate, 'brand' | 'model' | 'module' | 'id'>) {
-    if (c.id) return open(c.id);
+  async function confirm(c: Pick<Candidate, 'brand' | 'model' | 'module' | 'id'>, like = '') {
+    if (c.id) return open(c.id, like);
     setError(''); setBusy(STAGE.finding);
     try {
       const res = await fetch('/api/manual', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ brand: c.brand, model: c.model, module: c.module }) });
@@ -84,7 +87,7 @@ export function Identify({ mode: initial, text }: { mode: 'photo' | 'describe'; 
           const msg = JSON.parse(line);
           if (msg.error) throw new Error(msg.error);
           if (msg.stage) setBusy(STAGE[msg.stage as keyof typeof STAGE]);
-          if (msg.id) { setBusy(''); return open(msg.id); }
+          if (msg.id) { setBusy(''); return open(msg.id, like); }
         }
       }
       throw new Error('The connection dropped. Try again.');
@@ -97,14 +100,17 @@ export function Identify({ mode: initial, text }: { mode: 'photo' | 'describe'; 
     <div className="mx-auto max-w-4xl pt-4 lg:pt-10">
       {dive && <div className="dive" />}
       <h1 className="display text-6xl sm:text-8xl">Which watch is it?</h1>
-      <div className="mt-6 flex gap-2" role="group" aria-label="How to identify">
-        {(['photo', 'describe'] as const).map((m) => (
+      <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label="How to identify">
+        {(['photo', 'describe', 'type'] as const).map((m) => (
           <button key={m} type="button" className={`btn ${mode === m ? 'btn-primary' : ''}`} aria-pressed={mode === m} onClick={() => { setMode(m); setResult(null); setError(''); }}>
-            {m === 'photo' ? 'Upload a picture' : 'Describe it'}
+            {{ photo: 'Upload a picture', describe: 'Describe it', type: 'Titan, Fossil and others' }[m]}
           </button>
         ))}
       </div>
 
+      {mode === 'type' ? (
+        <ByType brand={form.brand} busy={!!busy} onOpen={(calibre, brand) => confirm({ brand: 'Miyota', model: `Calibre ${calibre}`, module: calibre, id: null }, brand || 'watch')} />
+      ) : (
       <form className="mt-6" onSubmit={(e) => { e.preventDefault(); setAnswers([]); ask([]); }}>
         {mode === 'photo' ? (
           <>
@@ -124,7 +130,17 @@ export function Identify({ mode: initial, text }: { mode: 'photo' | 'describe'; 
                 </div>
               ))}
             </div>
-            <p className="mt-2 text-sm text-muted">Drag, paste or tap to add. Photos are resized here, then sent to Google Gemini for recognition. On the free tier, Google may use them to improve its products.</p>
+            <p className="mt-2 text-sm text-muted">Drag, paste or tap to add. Photos are resized here, then sent to Groq for recognition.</p>
+            {byHand && (
+              <div className="card enter mt-4 grid gap-4 p-4 sm:grid-cols-2">
+                {photos.back && <img src={photos.back.url} alt="The back of your watch" className="max-h-80 w-full rounded-lg object-contain" />}
+                <div className="space-y-3">
+                  <p className="font-medium">Read the number off the back</p>
+                  <label className="block text-sm text-ink-2">Brand<input className="field mt-1" name="brand" autoComplete="off" value={form.brand} maxLength={60} onChange={(e) => setForm({ ...form, brand: e.target.value })} placeholder="Casio…" /></label>
+                  <label className="block text-sm text-ink-2">Number<input className="field mt-1" name="number" autoComplete="off" spellCheck={false} value={form.model} maxLength={80} onChange={(e) => setForm({ ...form, model: e.target.value })} placeholder="593…" /></label>
+                </div>
+              </div>
+            )}
           </>
         ) : (
           <div className="grid gap-3 sm:grid-cols-2">
@@ -137,17 +153,23 @@ export function Identify({ mode: initial, text }: { mode: 'photo' | 'describe'; 
         )}
         <button type="submit" className="btn btn-primary mt-4" disabled={!ready || !!busy}>Identify my watch</button>
       </form>
+      )}
 
       <div role="status" aria-live="polite">
         {busy && <p className="mt-6 flex items-center gap-3"><LoaderCircle className="animate-spin" size={20} /> {busy}…</p>}
       </div>
-      {error && <p className="card enter mt-6 p-4" role="alert">{error}</p>}
+      {error && (
+        <p className="card enter mt-6 p-4" role="alert">
+          {error}
+          {mode !== 'type' && !byHand && <> <button type="button" className="underline" onClick={() => { setMode('type'); setError(''); setResult(null); }}>Find a guide by type</button></>}
+        </p>
+      )}
 
       {result && !busy && (
         <section className="enter mt-8" aria-label="Matches">
           {result.problem && <p className="card mb-3 p-4">{result.problem}</p>}
           <h2 className="text-2xl font-semibold">{result.candidates.length ? 'Is this your watch?' : 'No match yet'}</h2>
-          {result.local && <p className="text-sm text-muted">AI identification is off, so only loaded manuals were searched.</p>}
+          {result.local && <p className="text-sm text-muted">Photos could not be read, so this comes from the words and numbers you typed.</p>}
           <ul className="mt-3 space-y-3">
             {result.candidates.map((c) => (
               <li key={c.brand + c.model} className="card flex flex-wrap items-center justify-between gap-4 p-5">
@@ -176,7 +198,7 @@ export function Identify({ mode: initial, text }: { mode: 'photo' | 'describe'; 
               <button type="submit" className="btn" disabled={!answer.trim()}>Answer</button>
             </form>
           )}
-          <p className="mt-4 text-sm text-muted">None of these? Add the caseback number, then identify again.</p>
+          <p className="mt-4 text-sm text-muted">None of these? Add the caseback number and identify again, or <button type="button" className="underline" onClick={() => { setMode('type'); setResult(null); }}>find a guide by type</button>.</p>
         </section>
       )}
     </div>

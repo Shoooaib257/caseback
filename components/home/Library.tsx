@@ -24,7 +24,7 @@ export function Search({ watches }: { watches: Summary[] }) {
       <ul className="mt-3 grid gap-2 sm:grid-cols-2">{found.map((w) => <li key={w.id} className="flex"><Row w={w} /></li>)}</ul>
       <CatalogResults query={query} />
       {!found.length && (
-        <p className="mt-3 text-ink-2">No manual loaded for “{query}” yet. <Link className="underline" href={`/identify?mode=describe&text=${encodeURIComponent(query)}`}>Identify it and fetch one</Link></p>
+        <p className="mt-3 text-ink-2">No manual loaded for “{query}” yet. <Link className="underline" href={`/identify?mode=describe&text=${encodeURIComponent(query)}`}>Identify it and fetch one</Link>, or <Link className="underline" href="/identify?mode=type">find a guide by type</Link></p>
       )}
     </section>
   );

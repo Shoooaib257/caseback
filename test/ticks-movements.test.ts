@@ -18,9 +18,9 @@ describe('makers’ limits', () => {
     }
   });
   // The manuals are the makers' and are not committed; this runs where they have been fetched.
-  it.each(movements)('$calibre: every quote is on its page', (m) => {
+  it.for(movements)('$calibre: every quote is on its page', (m, { skip }) => {
     const file = `.cache/pdf/${m.pages}.txt.json`;
-    if (!existsSync(file)) return;
+    if (!existsSync(file)) skip(`${file} has not been fetched`);
     const pages = JSON.parse(readFileSync(file, 'utf8')) as string[];
     for (const c of [m.beatCite, m.limitCite]) if (c) expect(cited(c, pages), c.quote).toBe(true);
   });
