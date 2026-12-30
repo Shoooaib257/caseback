@@ -21,6 +21,12 @@ describe('manual downloads', () => {
   });
 });
 
+it('never downloads from makers left out over their terms', () => {
+  for (const host of ['bulova.com', 'garmin.com', 'swatch.com', 'tissotwatches.com', 'hamiltonwatch.com']) {
+    expect(allowedUrl(`https://www.${host}/a.pdf`), host).toBeNull();
+  }
+});
+
 describe('confidence', () => {
   const c = { model: 'F-91W', module: '593', match: 'strong' as const };
   it('is exact only when a number was read or typed', () => {
