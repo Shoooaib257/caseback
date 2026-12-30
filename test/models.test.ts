@@ -53,6 +53,16 @@ describe('a model number', () => {
     const { resolveManual } = await import('../lib/manuals/resolve');
     await expect(resolveManual({ brand: 'Citizen', model: 'BI5070-57L', module: null }, () => {})).rejects.toThrow('https://citizenwatch.eu/en/p/bi5070-57l/');
   });
+  it('offers a typed Casio module unchecked, and only when it can be one', async () => {
+    const fetched = vi.fn(); vi.stubGlobal('fetch', fetched);
+    const { find } = await import('../lib/find');
+    const casio = [{ brand: 'Casio', name: 'Module 3230', module: '3230', kind: 'manual', features: ['Not checked yet'] }];
+    for (const q of ['3230', 'casio 3230', 'G-Shock module 3230']) expect((await find(q)).entries).toMatchObject(casio);
+    for (const q of ['casio', 'seiko 3230', 'casio 32', 'casio 3230 3231']) expect((await find(q)).entries).toEqual([]);
+    writeFileSync('data/manuals/casio-3230.json', JSON.stringify({ version: 1, watch: { ...f91w, id: 'casio-3230', module: '3230' }, readBy: 'parser', parser: 99, sha256: '', readAt: now, checkedAt: now, link: 'ok' }));
+    expect((await find('casio 3230')).entries).toEqual([]); // the library shows it now
+    expect(fetched).not.toHaveBeenCalled();
+  });
 });
 
 it('does not take the X in a Seiko calibre for any digit', () => {

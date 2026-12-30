@@ -23,7 +23,7 @@ export async function sheets(bytes: Uint8Array): Promise<Sheet[]> {
     const content = await page.getTextContent();
     out.push({
       width: page.getViewport({ scale: 1 }).width,
-      items: content.items.flatMap((t) => ('str' in t && t.str.trim() ? [{ str: t.str, x: t.transform[4] as number, y: t.transform[5] as number, w: t.width }] : [])),
+      items: content.items.flatMap((t) => ('str' in t && t.str.trim() ? [{ str: t.str, x: t.transform[4] as number, y: t.transform[5] as number, w: t.width, h: t.height }] : [])),
     });
   }
   await doc.loadingTask.destroy();
