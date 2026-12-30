@@ -41,7 +41,7 @@ export function CatalogResults({ query }: { query: string }) {
       {error && <p className="card mt-3 p-4" role="alert">{error}</p>}
       <ul className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {found.entries.map((e) => (
-          <li key={e.url}>
+          <li key={`${e.name} ${e.url}`}>
             {e.kind === 'manual' ? (
               <button type="button" className={card} disabled={!!busy} onClick={() => open(e)}>
                 <span className="min-w-0 flex-1"><span className="block font-medium">{e.brand} {e.name}</span><span className="text-sm text-muted">{[e.lessons ? 'Guide' : e.lessons === 0 ? 'Original pages' : 'Official manual', ...e.features.slice(0, 2)].join(' · ')}</span></span>

@@ -91,9 +91,10 @@ It marks the guide and never rewrites it.
 
 ## Add a brand
 
-1. Read the maker's terms and `robots.txt`. Tissot and Hamilton were left out at
-   this step.
-1. Add the host to `MAKERS` in `lib/manuals/fetch.ts`.
+1. Read the maker's terms and `robots.txt`. Tissot, Hamilton, Bulova, Garmin and
+   Swatch were left out at this step.
+1. Add the host to `MAKERS` in `lib/manuals/fetch.ts`. Skip this if the terms
+   allow links but not downloads, as Orient's do.
 1. Add a source to `scripts/catalog.ts` and run it.
 1. If `crown.ts` reads the layout correctly, add the brand to
    `lib/manuals/brands.ts`. Compare several guides with their PDFs first.

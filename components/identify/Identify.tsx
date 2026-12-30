@@ -160,7 +160,7 @@ export function Identify({ mode: initial, text }: { mode: 'photo' | 'describe' |
       </div>
       {error && (
         <p className="card enter mt-6 p-4" role="alert">
-          {error}
+          {error.split(/(https:\/\/\S+)/).map((part, i) => (i % 2 ? <a key={i} className="break-all underline" href={part} target="_blank" rel="noreferrer">{part}</a> : part))}
           {mode !== 'type' && !byHand && <> <button type="button" className="underline" onClick={() => { setMode('type'); setError(''); setResult(null); }}>Find a guide by type</button></>}
         </p>
       )}

@@ -22,8 +22,10 @@ export async function matchTyped(description: string): Promise<Candidate[]> {
   if (exact.length) return exact;
 
   const numbers = words.filter((w) => /\d/.test(w) && w.length >= 3);
+  let unnamed: Candidate | undefined;
   for (const ref of numbers.filter((n) => n.length >= 5)) {
     const m = await modelNamed(ref);
+    if (m && !m.calibre) unnamed ??= { brand: m.brand, model: m.model, module: null, id: null, level: 'exact', evidence: [`${m.brand} lists this model, but not its movement`] };
     if (m?.calibre) return [{ brand: m.brand, model: m.model, module: m.calibre, id: null, level: 'exact', evidence: [`${m.brand} says this model uses calibre ${m.calibre}`] }];
   }
   const entries = (await catalog()).filter((e) => e.kind === 'manual' && numbers.some((n) => normalize(e.module) === normalize(n) || covers(e.module, n)));
@@ -33,6 +35,7 @@ export async function matchTyped(description: string): Promise<Candidate[]> {
     brand: e.brand, model: e.name, module: e.module, id: null, level: named.length ? 'exact' : 'unsure', evidence: [`${e.brand} lists a manual for this number`],
   }));
   if (listed.length) return listed;
+  if (unnamed) return [unnamed];
 
   const casio = said.includes('casio') && numbers.find((n) => /^\d{3,4}$/.test(n));
   if (casio) return [{ brand: 'Casio', model: `Module ${casio}`, module: casio, id: null, level: 'unsure', evidence: ['Casio files its manuals by the number in the box on the back. Check it is that one, not the model name'] }];

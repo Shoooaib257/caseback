@@ -5,7 +5,7 @@
  *
  *   npx tsx scripts/catalog.ts            every source
  *   npx tsx scripts/catalog.ts casio      just one (casio, seiko, citizen, miyota, tmi, boat, shops, commons)
- *   npx tsx scripts/catalog.ts seikomodels citizenmodels    model numbers, and the movement each one uses
+ *   npx tsx scripts/catalog.ts seikomodels citizenmodels orient timexguides    model numbers, and the movement each one uses
  *   npx tsx scripts/catalog.ts collect    only rebuild the file from what was already fetched
  */
 import { appendFile, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
@@ -14,6 +14,7 @@ import { crownLessons } from '../lib/manuals/crown';
 import { manualFor } from '../lib/calibres';
 import { features, lessons } from '../lib/manuals/parse';
 import { sheets } from '../lib/manuals/pdf';
+import { MISFILED, oneGuide, orientModels, timexModels } from './listings';
 
 const DIR = '.cache/catalog';
 const UA = 'Mozilla/5.0 (compatible; Caseback)';
@@ -277,6 +278,34 @@ async function citizenmodels() {
   });
 }
 
+/** Orient's terms allow links to its guides but not copies, so its host stays out of MAKERS. */
+async function orient() {
+  const { done, save } = await source('models-orient');
+  const list = await get('https://watch-dl1.epson.biz/orient-watch/jp/usersguide/data/manual_data.js', 1000);
+  const models = orientModels(await list?.text() ?? '');
+  for (const m of models) if (!done.has(m.model)) await save({ key: m.model, maker: 'Orient', ...m });
+  console.log('orient models', models.length);
+}
+
+/** Timex files its guides by type of watch and lists the models each one covers. Linked, never read. */
+async function timexguides() {
+  const { done, save } = await source('models-timex');
+  const site = 'https://timex.com';
+  const groups: string[] = [];
+  for (let page = 1; page <= 20; page++) {
+    const { collections = [] } = (await (await get(`${site}/collections.json?limit=250&page=${page}`, 1000))?.json() ?? {}) as { collections?: { handle: string }[] };
+    groups.push(...collections.map((c) => c.handle).filter((h) => h.startsWith('product-manual-')));
+    if (collections.length < 250) break;
+  }
+  console.log('timex guides listed', groups.length);
+  for (const group of groups) {
+    if (done.has(group)) continue;
+    const html = await (await get(`${site}/collections/${group}?view=manual-item`, 1000))?.text() ?? '';
+    for (const m of timexModels(html)) await save({ key: `${group}:${m.model}`, maker: 'Timex', ...m });
+    await save({ key: group });
+  }
+}
+
 async function boat() {
   const { done, save } = await source('boat');
   const map = await get('https://support.boat-lifestyle.com/sitemap_posts.xml', 500);
@@ -362,10 +391,15 @@ async function collect() {
     // The Casio parser misreads Seiko's tables, so what it counted there is not a guide.
     else if (row.brand === 'Seiko') row.lessons = 0;
   }
-  const entries = [...all.values()].map(({ key: _, pdf: __, ...entry }) => entry) as { brand: string; module: string; kind: string }[];
+  const entries = [...all.values()].map(({ key: _, pdf: __, ...entry }) => entry) as { brand: string; module: string; kind: string; url: string }[];
 
-  const rows = await Promise.all(['models-seiko', 'models-citizen'].map((f) => readFile(`${DIR}/${f}.jsonl`, 'utf8').catch(() => '')));
-  const models = rows.flatMap((text) => text.split('\n').filter(Boolean)).map((l) => JSON.parse(l) as Row).filter((r) => r.model);
+  const rows = await Promise.all(['models-seiko', 'models-citizen', 'models-orient', 'models-timex'].map((f) => readFile(`${DIR}/${f}.jsonl`, 'utf8').catch(() => '')));
+  const listed = rows.flatMap((text) => text.split('\n').filter(Boolean)).map((l) => JSON.parse(l) as Row).filter((r) => r.model);
+  const timex = oneGuide(listed.filter((r) => r.maker === 'Timex' && !MISFILED.has(r.key.split(':')[0]!)) as (Row & { model: string; url: string })[]);
+  const models: Row[] = [...listed.filter((r) => r.maker !== 'Timex'), ...timex];
+  // A Timex shop address ends in the model number, so its card can open the guide instead.
+  const guides = new Map(timex.map((r) => [r.model, r.url]));
+  for (const e of entries) if (e.brand === 'Timex') e.url = guides.get(e.url.split('-').at(-1)!.toUpperCase()) ?? e.url;
   // Citizen Europe offers a manual for some calibres that its worldwide list leaves out.
   for (const { maker, calibre, offered } of models) {
     if (typeof calibre !== 'string' || typeof offered !== 'string' || WRIST_SIZE.test(offered) || manualFor(entries, maker as string, calibre)) continue;
@@ -384,7 +418,7 @@ async function collect() {
   console.log(entries.length, 'watches in data/catalog.json');
 }
 
-const SOURCES: Record<string, () => Promise<void>> = { casio, seiko, seikomodels, citizen, citizenmodels, miyota, tmi, boat, shops, commons };
+const SOURCES: Record<string, () => Promise<void>> = { casio, seiko, seikomodels, citizen, citizenmodels, orient, timexguides, miyota, tmi, boat, shops, commons };
 
 await mkdir(`${DIR}/text`, { recursive: true });
 await mkdir(`${DIR}/pdf`, { recursive: true });

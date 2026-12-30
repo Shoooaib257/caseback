@@ -52,7 +52,8 @@ async function build(ask: Ask, id: string, say: (s: Stage) => void): Promise<str
   if (url) say('downloading');
   const pdf = url ? await fetchPdf(url) : null;
   if (!pdf || !url) {
-    throw new UserError(`No official PDF manual found for the ${ask.brand} ${ask.model}, so no instructions were made up. Check ${ask.brand}'s support site with the number on the caseback.`, 'no-manual', 404);
+    const page = (await modelNamed(ask.model, ask.brand))?.url;
+    throw new UserError(`No official PDF manual we can open here for the ${ask.brand} ${ask.model}, so no instructions were made up. ${page ? `The maker's own page for it: ${page}` : `Check ${ask.brand}'s support site with the number on the caseback.`}`, 'no-manual', 404);
   }
   const { watch, readBy } = await readManual(ask, id, url, pdf, say);
   // The page view draws from this copy, so the maker is asked only once.

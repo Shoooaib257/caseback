@@ -45,6 +45,14 @@ describe('a model number', () => {
     expect(await ask('spb211')).toMatchObject([{ name: 'SPB211J1', module: '6R35', kind: 'manual' }]);
     expect(await ask('bi5070')).toMatchObject([{ name: 'BI5070-57L', kind: 'card' }]);
   });
+  it('is recognised when typed, even if the maker does not name its movement', async () => {
+    const { matchTyped } = await import('../lib/match');
+    expect(await matchTyped('Model or number: BI5070-57L')).toMatchObject([{ model: 'BI5070-57L', module: null, level: 'exact' }]);
+  });
+  it('gives the maker\'s link when no guide can open here', async () => {
+    const { resolveManual } = await import('../lib/manuals/resolve');
+    await expect(resolveManual({ brand: 'Citizen', model: 'BI5070-57L', module: null }, () => {})).rejects.toThrow('https://citizenwatch.eu/en/p/bi5070-57l/');
+  });
 });
 
 it('does not take the X in a Seiko calibre for any digit', () => {

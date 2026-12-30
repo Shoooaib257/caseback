@@ -16,6 +16,9 @@ describe('manual downloads', () => {
       expect(allowedUrl(bad), bad).toBeNull();
     }
   });
+  it('never downloads from Orient, whose terms allow links only', () => {
+    expect(allowedUrl('https://watch-dl1.epson.biz/orient-watch/PDF/EMAM72.pdf')).toBeNull();
+  });
 });
 
 describe('confidence', () => {
